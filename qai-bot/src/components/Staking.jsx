@@ -32,9 +32,9 @@ const Staking = ({ setTab, balances, setBalances, walletData, t }) => {
   const estimatedEarning = (parseFloat(amount) || 0) * (pool?.tiers[duration] / 100) * (duration / 365);
 
   const handleStake = async () => {
-    if (!amount || parseFloat(amount) < pool.minAmount) return setError(`Min: ${pool.minAmount} ${pool.symbol}`);
-    if (totalRequired > userBalance) return setError('Yetersiz bakiye (ücret dahil)');
-    if (!walletData?.mnemonic) return setError('Cüzdan verisi bulunamadı.');
+    if (!amount || parseFloat(amount) < pool.minAmount) return setError(`${t('staking.min_amount') || 'Min'}: ${pool.minAmount} ${pool.symbol}`);
+    if (totalRequired > userBalance) return setError(t('staking.insufficient'));
+    if (!walletData?.mnemonic) return setError(t('staking.not_found'));
 
     setLoading(true);
     setError('');
@@ -140,11 +140,11 @@ const Staking = ({ setTab, balances, setBalances, walletData, t }) => {
             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' }}>{pool.name} Staking</p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '16px' }}>
               <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 18px', borderRadius: '14px' }}>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Bakiyeniz</div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{t('staking.your_balance')}</div>
                 <div style={{ fontWeight: '900' }}>{userBalance.toFixed(4)} {pool.symbol}</div>
               </div>
               <div style={{ background: 'rgba(255,255,255,0.03)', padding: '10px 18px', borderRadius: '14px' }}>
-                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>Min. Miktar</div>
+                <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{t('staking.min_amount')}</div>
                 <div style={{ fontWeight: '900' }}>{pool.minAmount} {pool.symbol}</div>
               </div>
             </div>
@@ -215,7 +215,7 @@ const Staking = ({ setTab, balances, setBalances, walletData, t }) => {
           <div style={{ background: 'var(--bg-card)', padding: '20px', borderRadius: '24px', textAlign: 'left', marginBottom: '20px' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '6px' }}>{t ? t('staking.summary') : 'Transaction Summary'}</div>
             <div style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>{amount} {pool.symbol}</div>
-            <div style={{ fontSize: '0.88rem', color: 'var(--primary)', fontWeight: 'bold', marginTop: '4px' }}>%{pool.tiers[duration]} APY — {duration} GÜN</div>
+            <div style={{ fontSize: '0.88rem', color: 'var(--primary)', fontWeight: 'bold', marginTop: '4px' }}>%{pool.tiers[duration]} APY — {duration} {t('staking.days')}</div>
             {txHash && <div style={{ marginTop: '10px', fontSize: '0.6rem', color: 'var(--text-muted)', wordBreak: 'break-all' }}>TX: {txHash}</div>}
           </div>
 

@@ -59,7 +59,17 @@ const App = () => {
   const [balances, setBalances] = useState({});
   const [tokens, setTokens] = useState(() => {
     const saved = localStorage.getItem('active_tokens');
-    return saved ? JSON.parse(saved) : WALLET_CONFIG.TOKENS;
+    let list = saved ? JSON.parse(saved) : [...WALLET_CONFIG.TOKENS];
+    // Ensure all default tokens from config are present
+    let changed = false;
+    WALLET_CONFIG.TOKENS.forEach(dt => {
+      if (!list.find(p => p.id === dt.id)) {
+        list.push({ ...dt, balance: 0, price: dt.price || 0 });
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem('active_tokens', JSON.stringify(list));
+    return list;
   });
   const [stakedBalances, setStakedBalances] = useState([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -298,11 +308,27 @@ const App = () => {
     localStorage.setItem('active_tokens', JSON.stringify(updated));
   };
 
-  // Uygulama başlarken kayıtlı kullanıcı tokenlarını yükle (Gereksizleşti ama temizlik için)
+  // Ensure the user always has new default tokens (like BTC, SOL, USDC)
   useEffect(() => {
+    setTokens(prev => {
+      let changed = false;
+      const combined = [...prev];
+      WALLET_CONFIG.TOKENS.forEach(dt => {
+        if (!combined.find(p => p.id === dt.id)) {
+          combined.push({ ...dt, balance: 0, price: dt.price || 0 });
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem('active_tokens', JSON.stringify(combined));
+        return combined;
+      }
+      return prev;
+    });
+
+    // Eski formatı yenisine taşı
     const old = localStorage.getItem('user_tokens');
     if (old) {
-       // Eski formatı yenisine taşı
        const saved = JSON.parse(old);
        if (saved.length > 0) {
          setTokens(prev => {

@@ -139,7 +139,7 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
   if (selectedToken) {
     // Tüm ağlar listesi
     if (selectedToken.isNetworkList) {
-      return <AllNetworksPanel walletData={walletData} onBack={() => setSelectedToken(null)} />;
+      return <AllNetworksPanel walletData={walletData} onBack={() => setSelectedToken(null)} t={t} />;
     }
     return (
       <TokenDetail token={selectedToken} onBack={() => setSelectedToken(null)} setTab={setTab} setActiveToken={setActiveToken} setReceiveNet={setReceiveNet} walletData={walletData} priceChanges={priceChanges} hideBalance={hideBalance} tryData={tryData} livePrices={livePrices} t={t} />
@@ -468,15 +468,15 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
         )}
       </div>
        <AnimatePresence>
-         {showAddModal && <AddTokenModal onClose={() => setShowAddModal(false)} addNewToken={addNewToken} />}
-         {showWalletSwitcher && <WalletSwitcherModal wallets={allWallets} activeWallet={walletData} onSwitch={switchWallet} onClose={() => setShowWalletSwitcher(false)} onAddWallet={onAddWallet} onAccountSwitch={onAccountSwitch} walletData={walletData} />}
+         {showAddModal && <AddTokenModal onClose={() => setShowAddModal(false)} addNewToken={addNewToken} t={t} />}
+         {showWalletSwitcher && <WalletSwitcherModal wallets={allWallets} activeWallet={walletData} onSwitch={switchWallet} onClose={() => setShowWalletSwitcher(false)} onAddWallet={onAddWallet} onAccountSwitch={onAccountSwitch} walletData={walletData} t={t} />}
        </AnimatePresence>
     </div>
   );
 };
 
 // ── WALLET SWITCHER MODAL ─────────────────────────────────────────────────────
-const WalletSwitcherModal = ({ wallets, activeWallet, onSwitch, onClose, onAddWallet, onAccountSwitch, walletData }) => (
+const WalletSwitcherModal = ({ wallets, activeWallet, onSwitch, onClose, onAddWallet, onAccountSwitch, walletData, t }) => (
   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 3000, display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
     <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} style={{ width: '100%', background: 'var(--bg-main)', borderRadius: '28px 28px 0 0', padding: '24px 20px 36px', border: '1px solid var(--glass-border-bright)' }} onClick={e => e.stopPropagation()}>
       <div style={{ width: '36px', height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '10px', margin: '0 auto 20px' }} />
@@ -875,7 +875,7 @@ const AddTokenModal = ({ onClose, addNewToken }) => {
 };
 
 // ── ALL NETWORKS PANEL ──────────────────────────────────────────────────────
-const AllNetworksPanel = ({ walletData, onBack }) => {
+const AllNetworksPanel = ({ walletData, onBack, t }) => {
   const [copied, setCopied] = useState('');
   const addrs = walletData?.addresses || {};
 
@@ -905,8 +905,8 @@ const AllNetworksPanel = ({ walletData, onBack }) => {
       <div style={{ padding: '18px', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
         <ChevronLeft size={26} onClick={onBack} style={{ cursor: 'pointer' }} />
         <div>
-          <h2 style={{ margin: 0, fontWeight: '900', fontSize: '1.1rem' }}>Tüm Ağ Adresleri</h2>
-          <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>Cüzdanınızdaki tüm ağ adresleri</div>
+          <h2 style={{ margin: 0, fontWeight: '900', fontSize: '1.1rem' }}>{t ? t('home.walletAddresses') : 'Tüm Ağ Adresleri'}</h2>
+          <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>{t ? t('home.addressHint') : 'Cüzdanınızdaki tüm ağ adresleri'}</div>
         </div>
       </div>
 
@@ -924,7 +924,7 @@ const AllNetworksPanel = ({ walletData, onBack }) => {
                   <div onClick={() => copy(net.key, net.addr)}
                     style={{ display: 'flex', alignItems: 'center', gap: '4px', color: copied === net.key ? '#22c55e' : 'var(--primary)', cursor: 'pointer', fontSize: '0.65rem', fontWeight: '700' }}>
                     {copied === net.key ? <Check size={12} /> : <Copy size={12} />}
-                    {copied === net.key ? 'Kopyalandı' : 'Kopyala'}
+                    {copied === net.key ? (t ? t('home.copiedBtn') : 'Kopyalandı') : (t ? t('home.copyBtn') : 'Kopyala')}
                   </div>
                 )}
               </div>

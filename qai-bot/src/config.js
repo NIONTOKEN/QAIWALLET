@@ -42,7 +42,9 @@ export const WALLET_CONFIG = {
     { id: 'matic', name: 'Polygon',   symbol: 'MATIC',color: '#8247E5', type: 'EVM',   chainId: 137,   derivation: "m/44'/60'/0'/0/0" },
     { id: 'monad', name: 'Monad',     symbol: 'MON',  color: '#836EF9', type: 'EVM',   chainId: 10143, derivation: "m/44'/60'/0'/0/0" },
     { id: 'trx',   name: 'TRON',      symbol: 'TRX',  color: '#EF0027', type: 'TRX',   chainId: 'trx', derivation: "m/44'/195'/0'/0/0" },
-    { id: 'ton',   name: 'TON',       symbol: 'TON',  color: '#0098EA', type: 'TON',   chainId: 'ton', derivation: "m/44'/396'/0'/0'/0'" }
+    { id: 'ton',   name: 'TON',       symbol: 'TON',  color: '#0098EA', type: 'TON',   chainId: 'ton', derivation: "m/44'/396'/0'/0'/0'" },
+    { id: 'solana',name: 'Solana',    symbol: 'SOL',  color: '#14F195', type: 'SOL',   chainId: 'solana', derivation: "m/44'/501'/0'/0'" },
+    { id: 'bitcoin',name:'Bitcoin',   symbol: 'BTC',  color: '#F7931A', type: 'BTC',   chainId: 'bitcoin', derivation: "m/84'/0'/0'/0/0" }
   ],
 
   TOKENS: [
@@ -56,7 +58,12 @@ export const WALLET_CONFIG = {
     { id: 'base-eth',      symbol: 'ETH',  name: 'Base ETH',   network: 'BASE',  networkKey: 'BASE',  icon: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/base/info/logo.png',    balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true, chainId: 8453,  decimals: 18 },
     { id: 'matic-network', symbol: 'MATIC',name: 'Polygon',    network: 'MATIC', networkKey: 'MATIC', icon: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png', balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true, chainId: 137,   decimals: 18 },
     { id: 'monad-native',  symbol: 'MON',  name: 'Monad',      network: 'MONAD', networkKey: 'MONAD', icon: 'https://assets.coingecko.com/coins/images/35137/standard/monad.jpg',         balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true, chainId: 10143, decimals: 18, noGecko: true },
-    { id: 'taste',         symbol: 'TASTE',name: 'TASTE AI',   network: 'TON',   networkKey: 'TON',   icon: 'https://storage.dyor.io/jettons/EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-/image.jpeg', balance: 0, price: 0.000448, contract: 'EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-', isNative: false, chainId: 'ton', decimals: 9, noGecko: true }
+    { id: 'taste',         symbol: 'TASTE',name: 'TASTE AI',   network: 'TON',   networkKey: 'TON',   icon: 'https://storage.dyor.io/jettons/EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-/image.jpeg', balance: 0, price: 0.000448, contract: 'EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-', isNative: false, chainId: 'ton', decimals: 9, noGecko: true },
+    { id: 'bitcoin',       symbol: 'BTC',  name: 'Bitcoin',    network: 'BTC',   networkKey: 'BTC',   icon: 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png', balance: 0, price: 0, contract: 'native', isNative: true, chainId: 'bitcoin', decimals: 8 },
+    { id: 'solana',        symbol: 'SOL',  name: 'Solana',     network: 'SOL',   networkKey: 'SOL',   icon: 'https://assets.coingecko.com/coins/images/4128/standard/solana.png', balance: 0, price: 0, contract: 'native', isNative: true, chainId: 'solana',  decimals: 9 },
+    { id: 'tether',        symbol: 'USDT', name: 'Tether',     network: 'ERC20', networkKey: 'ETH',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: '0xdac17f958d2ee523a2206206994597c13d831ec7', isNative: false, chainId: 1, decimals: 6 },
+    { id: 'tether-ton',    symbol: 'USDT', name: 'Tether',     network: 'TON',   networkKey: 'TON',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: 'EQCxE6mUtQWqXn3EBU7ndS4fNpkRtd9p91uS889S3o-2A1a8', isNative: false, chainId: 'ton', decimals: 6 },
+    { id: 'usd-coin',      symbol: 'USDC', name: 'USDC',       network: 'ERC20', networkKey: 'ETH',   icon: 'https://assets.coingecko.com/coins/images/6319/standard/USD_Coin_icon.png', balance: 0, price: 1, contract: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', isNative: false, chainId: 1, decimals: 6 }
   ],
 
   FIAT_CURRENCIES: {

@@ -117,7 +117,7 @@ const Profile = ({ setTab, setHasWallet, setLang, lang, walletData, updateSettin
          </div>
 
          <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '10px', marginBottom: '30px', border: '1px solid var(--glass-border)' }}>
-            <MenuItem icon={<RefreshCw size={20} color="var(--primary)" />} label="Clear Cache" onClick={() => setConfirmAction('clear_cache')} />
+            <MenuItem icon={<RefreshCw size={20} color="var(--primary)" />} label={t('profile.clear_cache')} onClick={() => setConfirmAction('clear_cache')} />
             <MenuItem icon={<LogOut size={20} color="var(--text-muted)" />} label={t('profile.logout')} onClick={() => setConfirmAction('logout')} />
             <MenuItem icon={<Trash2 size={20} color="var(--danger)" />} label={<span style={{color: 'var(--danger)'}}>{t('profile.delete')}</span>} onClick={() => setConfirmAction('delete')} border={false} />
          </div>
@@ -130,7 +130,7 @@ const Profile = ({ setTab, setHasWallet, setLang, lang, walletData, updateSettin
                             {confirmAction === 'delete' ? <Trash2 color="var(--danger)" size={35} /> : confirmAction === 'clear_cache' ? <RefreshCw color="#22c55e" size={35} /> : <LogOut color="var(--primary)" size={35} />}
                         </div>
                         <h3 style={{ fontSize: '1rem', fontWeight: '900', marginBottom: '25px', lineHeight: '1.4' }}>
-                            {confirmAction === 'delete' ? t('profile.confirm_delete') : confirmAction === 'clear_cache' ? 'Cache will be cleared and wallet refreshed. Continue?' : t('profile.confirm_logout')}
+                            {confirmAction === 'delete' ? t('profile.confirm_delete') : confirmAction === 'clear_cache' ? t('profile.clear_cache_desc') : t('profile.confirm_logout')}
                         </h3>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                             <button onClick={() => setConfirmAction(null)} style={{ padding: '16px', background: 'rgba(255,255,255,0.05)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', cursor: 'pointer' }}>{t('profile.no')}</button>
@@ -141,7 +141,7 @@ const Profile = ({ setTab, setHasWallet, setLang, lang, walletData, updateSettin
                                     keys.forEach(k => localStorage.removeItem(k));
                                     window.location.reload(); 
                                 } : () => setHasWallet(false)
-                            } style={{ padding: '16px', background: confirmAction === 'delete' ? 'var(--danger)' : confirmAction === 'clear_cache' ? '#22c55e' : 'var(--primary)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', cursor: 'pointer' }}>{confirmAction === 'clear_cache' ? 'TEMİZLE' : t('profile.yes')}</button>
+                            } style={{ padding: '16px', background: confirmAction === 'delete' ? 'var(--danger)' : confirmAction === 'clear_cache' ? '#22c55e' : 'var(--primary)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', cursor: 'pointer' }}>{confirmAction === 'clear_cache' ? t('profile.clear_btn') || 'TEMİZLE' : t('profile.yes')}</button>
                         </div>
                     </motion.div>
                 </motion.div>
@@ -191,7 +191,7 @@ const UserDataScreen = ({ setSubPage, t, kycData, saveKyc, kycLevel }) => {
                 <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '20px', border: '1px solid var(--glass-border)' }}>
                     <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '15px' }}>
                         <MessageCircle color="var(--primary)" size={24} />
-                        <p style={{ margin: 0, fontWeight: 'bold' }}>Telegram Kullanıcı Adı</p>
+                        <p style={{ margin: 0, fontWeight: 'bold' }}>{t('profile.tg_username')}</p>
                     </div>
                     {!kycData.tgVerified ? (
                         <div style={{ display: 'flex', gap: '10px' }}>
@@ -201,7 +201,7 @@ const UserDataScreen = ({ setSubPage, t, kycData, saveKyc, kycLevel }) => {
                                 onChange={(e) => saveKyc({...kycData, tg: e.target.value.startsWith('@') ? e.target.value : '@' + e.target.value})} 
                                 style={{ flex: 1, background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '15px', borderRadius: '15px', color: '#fff', outline: 'none' }} 
                             />
-                            <button onClick={handleVerifyTG} style={{ background: 'var(--primary)', color: '#fff', border: 'none', padding: '0 20px', borderRadius: '15px', fontWeight: 'bold' }}>Onayla</button>
+                            <button onClick={handleVerifyTG} style={{ background: 'var(--primary)', color: '#fff', border: 'none', padding: '0 20px', borderRadius: '15px', fontWeight: 'bold' }}>{t('profile.approve')}</button>
                         </div>
                     ) : (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -215,7 +215,7 @@ const UserDataScreen = ({ setSubPage, t, kycData, saveKyc, kycLevel }) => {
                 <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '20px', border: '1px solid var(--glass-border)' }}>
                     <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '15px' }}>
                         <Mail color="var(--primary)" size={24} />
-                        <p style={{ margin: 0, fontWeight: 'bold' }}>E-posta Adresi</p>
+                        <p style={{ margin: 0, fontWeight: 'bold' }}>{t('profile.email_address')}</p>
                     </div>
                     {!kycData.emailVerified ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -229,7 +229,7 @@ const UserDataScreen = ({ setSubPage, t, kycData, saveKyc, kycLevel }) => {
                                 onClick={handleVerifyEmail}
                                 style={{ width: '100%', background: 'var(--primary)', color: '#fff', border: 'none', padding: '15px', borderRadius: '15px', fontWeight: 'bold', cursor: 'pointer' }}
                             >
-                                Onayla
+                                {t('profile.approve')}
                             </button>
                         </div>
                     ) : (
@@ -276,7 +276,7 @@ const SupportScreen = ({ setSubPage, t }) => {
             <div style={{ background: 'var(--primary)', color: '#fff', padding: '15px', borderRadius: '20px', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <Mail size={20} />
                 <div>
-                   <p style={{ margin: 0, fontSize: '0.7rem', opacity: 0.8 }}>Destek E-posta:</p>
+                   <p style={{ margin: 0, fontSize: '0.7rem', opacity: 0.8 }}>{t('profile.support_email')}:</p>
                    <p style={{ margin: 0, fontWeight: 'bold' }}>qaiwallet4@gmail.com</p>
                 </div>
             </div>
@@ -286,8 +286,9 @@ const SupportScreen = ({ setSubPage, t }) => {
                     <div style={{ width: '80px', height: '80px', background: 'rgba(34,197,94,0.1)', borderRadius: '50%', display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '0 auto 20px' }}>
                         <Check size={40} color="#22c55e" />
                     </div>
-                    <h3 style={{ fontWeight: '900' }}>Talebiniz Alındı!</h3>
-                    <button onClick={() => setSubPage(null)} style={{ marginTop: '30px', padding: '15px 30px', background: '#fff', color: '#000', borderRadius: '15px', border: 'none', fontWeight: 'bold' }}>Geri Dön</button>
+                    <h3 style={{ fontWeight: '900' }}>{t('profile.request_sent')}</h3>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>{t('profile.request_desc')}</p>
+                    <button onClick={() => setSubPage(null)} style={{ marginTop: '30px', padding: '15px 30px', background: '#fff', color: '#000', borderRadius: '15px', border: 'none', fontWeight: 'bold' }}>{t('welcome.back')}</button>
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -359,14 +360,14 @@ const OfficialAccountsScreen = ({ setSubPage, t, handleOpenLink }) => (
 
 const DevicesScreen = ({ setSubPage, t }) => {
     const ua = navigator.userAgent;
-    let name = "Masaüstü Cihaz";
-    let os = "Bilinmeyen OS";
+    let name = t('profile.desktop');
+    let os = t('profile.unknown_os');
     let isMobile = false;
 
     if (/Windows NT/i.test(ua)) { os = "Windows"; name = "Windows PC"; }
     else if (/Mac OS X/i.test(ua)) { os = "macOS"; name = "MacBook / iMac"; }
-    if (/Android/i.test(ua)) { os = "Android"; name = "Android Cihaz"; isMobile = true; }
-    if (/iPhone|iPad|iPod/i.test(ua)) { os = "iOS"; name = "Apple Cihaz"; isMobile = true; }
+    if (/Android/i.test(ua)) { os = "Android"; name = t('profile.mobile'); isMobile = true; }
+    if (/iPhone|iPad|iPod/i.test(ua)) { os = "iOS"; name = "Apple Device"; isMobile = true; }
     if (/Linux/i.test(ua) && !/Android/i.test(ua)) { os = "Linux"; name = "Linux PC"; }
     
     if (window.Telegram?.WebApp?.platform) {
@@ -385,7 +386,7 @@ const DevicesScreen = ({ setSubPage, t }) => {
                 <ChevronLeft size={28} onClick={() => setSubPage(null)} style={{ cursor: 'pointer' }} />
                 <h2 style={{ fontSize: '1.2rem', fontWeight: '900', margin: '0 auto', transform: 'translateX(-14px)' }}>{t('profile.connected_devices')}</h2>
             </div>
-            <p style={{ margin: '0 0 15px 0', fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 'bold', marginLeft: '10px' }}>AKTİF CİHAZINIZ</p>
+            <p style={{ margin: '0 0 15px 0', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: '900', marginLeft: '10px' }}>{t('profile.active_device')}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <DeviceItem 
                     icon={isMobile ? <Smartphone size={24} color="var(--primary)" /> : <Monitor size={24} color="var(--primary)" />} 
@@ -407,7 +408,7 @@ const DeviceItem = ({ icon, name, os, active }) => (
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>{os}</p>
             </div>
         </div>
-        {active && <span style={{ color: '#22c55e', fontSize: '0.75rem', fontWeight: '900', background: 'rgba(34,197,94,0.1)', padding: '4px 10px', borderRadius: '10px' }}>ACTIVE</span>}
+        {active && <span style={{ color: '#22c55e', fontSize: '0.75rem', fontWeight: '900', background: 'rgba(34,197,94,0.1)', padding: '4px 10px', borderRadius: '10px' }}>{t('profile.active') || 'ACTIVE'}</span>}
     </div>
 );
 
@@ -539,15 +540,15 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                  <ToggleItem icon={<Bell size={20} color="var(--primary)" />} label={t('profile.notifications_sound')} enabled={notifEnabled} onToggle={toggleNotif} />
                  <MenuItem 
                     icon={<Clock size={20} color="var(--primary)" />} 
-                    label="Otomatik Kilitleme" 
-                    rightText={autoLock === 0 ? "Hemen" : autoLock === 999 ? "Asla" : `${autoLock} Dakika`}
+                    label={t('profile.auto_lock')} 
+                    rightText={autoLock === 0 ? t('profile.immediately') : autoLock === 999 ? t('profile.never') : `${autoLock} ${t('profile.minutes')}`}
                     onClick={() => setShowAutoLockSelect(true)}
                  />
                  <MenuItem 
                     icon={<LinkIcon size={20} color="var(--primary)" />} 
-                    label="Bağlı DApp'ler" 
-                    rightText="0 Uygulama"
-                    onClick={() => alert("Güvendesiniz! Cüzdanınıza bağlı harici bir Web3 uygulaması (DApp) veya akıllı sözleşme (Smart Contract) bulunmuyor.")}
+                    label={t('profile.connected_apps')} 
+                    rightText={`0 ${t('profile.mini_app')}`}
+                    onClick={() => alert(t('profile.safe_msg'))}
                  />
                  <MenuItem 
                     icon={<Coins size={20} color="var(--primary)" />} 
@@ -558,7 +559,7 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                 />
             </div>
 
-            <GroupLabel text="GÜVENLİK KELİMELERİ" />
+            <GroupLabel text={t('profile.security_words')} />
             <div style={{ background: 'var(--bg-card)', borderRadius: '32px', padding: '25px', border: '1px solid var(--glass-border)', textAlign: 'center' }}>
                 <div style={{ background: 'rgba(0,0,0,0.3)', padding: '20px', borderRadius: '20px', marginBottom: '20px', filter: showMnemonic ? 'none' : 'blur(8px)', transition: 'all 0.3s' }}>
                     <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: '1.8', letterSpacing: '0.5px' }}>
@@ -573,7 +574,7 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                     {showMnemonic ? t('profile.hide_phrase') : t('profile.show_phrase')}
                 </button>
                 <p style={{ marginTop: '15px', fontSize: '0.75rem', color: 'var(--danger)', fontWeight: 'bold' }}>
-                    * Bu kelimeleri asla kimseyle paylaşmayın!
+                    {t('profile.security_warning')}
                 </p>
             </div>
 
@@ -582,7 +583,7 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.9)', zIndex: 10000, padding: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                         <div style={{ background: 'var(--bg-card)', borderRadius: '32px', width: '100%', maxWidth: '400px', maxHeight: '80vh', overflowY: 'auto', padding: '20px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', padding: '0 10px' }}>
-                                <h3 style={{ margin: 0 }}>Para Birimi Seçin</h3>
+                                <h3 style={{ margin: 0 }}>{t('profile.select_currency')}</h3>
                                 <X onClick={() => setShowCurrencySelect(false)} style={{ cursor: 'pointer' }} />
                             </div>
                             {currencies.map(c => (
@@ -603,17 +604,17 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.9)', zIndex: 10000, padding: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                         <div style={{ background: 'var(--bg-card)', borderRadius: '32px', width: '100%', maxWidth: '400px', maxHeight: '80vh', overflowY: 'auto', padding: '20px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', padding: '0 10px' }}>
-                                <h3 style={{ margin: 0 }}>Otomatik Kilitlenme Süresi</h3>
+                                <h3 style={{ margin: 0 }}>{t('profile.auto_lock_title')}</h3>
                                 <X onClick={() => setShowAutoLockSelect(false)} style={{ cursor: 'pointer' }} />
                             </div>
-                            <p style={{ margin: '0 0 20px 0', fontSize: '0.8rem', color: 'var(--text-muted)', padding: '0 10px' }}>Uygulamadan çıktığınızda ne kadar süre sonra cüzdanınız kilitlensin?</p>
+                            <p style={{ margin: '0 0 20px 0', fontSize: '0.8rem', color: 'var(--text-muted)', padding: '0 10px' }}>{t('profile.auto_lock_desc')}</p>
                             {[
-                                { val: 0, label: 'Hemen Kilitlensin' },
-                                { val: 1, label: '1 Dakika Sonra' },
-                                { val: 5, label: '5 Dakika Sonra' },
-                                { val: 15, label: '15 Dakika Sonra' },
-                                { val: 60, label: '1 Saat Sonra' },
-                                { val: 999, label: 'Asla Kilitleme (Önerilmez)' }
+                                { val: 0, label: t('profile.immediately') },
+                                { val: 1, label: `1 ${t('profile.minutes')}` },
+                                { val: 5, label: `5 ${t('profile.minutes')}` },
+                                { val: 15, label: `15 ${t('profile.minutes')}` },
+                                { val: 60, label: `1 ${t('profile.hour')}` },
+                                { val: 999, label: t('profile.never') }
                             ].map(l => (
                                 <div 
                                     key={l.val}
@@ -666,12 +667,12 @@ const ReferralScreen = ({ setSubPage, t, tgUser, handleShare, referrer, saveRefe
             <div style={{ background: 'var(--bg-card)', padding: '20px', borderRadius: '28px', border: '1px solid var(--glass-border)', marginBottom: '25px', display: 'flex', alignItems: 'center', gap: '15px' }}>
                 <UserCheck color="var(--primary)" size={24} />
                 <div style={{ flex: 1 }}>
-                    <p style={{ margin: 0, fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>BENİ KİM DAVET ETTİ?</p>
+                    <p style={{ margin: 0, fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>{t('profile.who_invited')}</p>
                     {referrer ? (
                         <p style={{ margin: 0, fontWeight: '900', color: 'var(--primary)' }}>{referrer}</p>
                     ) : (
                         <input 
-                            placeholder="Kod Girin (Örn: QAI_123)"
+                            placeholder={t('profile.enter_code')}
                             onBlur={(e) => saveReferrer(e.target.value)}
                             style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--glass-border)', color: '#fff', outline: 'none', padding: '5px 0' }} 
                         />
@@ -690,14 +691,14 @@ const ReferralScreen = ({ setSubPage, t, tgUser, handleShare, referrer, saveRefe
             </div>
 
             <div style={{ background: 'var(--bg-card)', padding: '25px', borderRadius: '28px', border: '1px solid var(--glass-border)', marginBottom: '20px' }}>
-                <p style={{ margin: '0 0 10px 0', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>DAVET LİNKİN VE KODUN</p>
+                <p style={{ margin: '0 0 10px 0', fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>{t('profile.your_referral')}</p>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '15px 20px', borderRadius: '15px', marginBottom: '10px' }}>
                     <span style={{ fontWeight: '900', fontSize: '1rem', color: 'var(--primary)', letterSpacing: '0.5px' }}>{referralCode}</span>
-                    <button onClick={() => { navigator.clipboard.writeText(referralCode); alert('Kod kopyalandı!'); }} style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 'bold' }}>KOPYALA</button>
+                    <button onClick={() => { navigator.clipboard.writeText(referralCode); alert(t('home.copiedBtn')); }} style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 'bold' }}>{t('home.copyBtn').toUpperCase()}</button>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '15px 20px', borderRadius: '15px' }}>
                     <span style={{ fontWeight: '900', fontSize: '0.8rem', color: '#fff', opacity: 0.6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>{referralLink}</span>
-                    <button onClick={() => { navigator.clipboard.writeText(referralLink); alert('Link kopyalandı!'); }} style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 'bold' }}>LİNKİ KOPYALA</button>
+                    <button onClick={() => { navigator.clipboard.writeText(referralLink); alert(t('home.copiedBtn')); }} style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 'bold' }}>{t('profile.copy_link') || 'KOPYALA'}</button>
                 </div>
             </div>
 
@@ -705,7 +706,7 @@ const ReferralScreen = ({ setSubPage, t, tgUser, handleShare, referrer, saveRefe
                 onClick={() => handleShare(referralLink)}
                 style={{ width: '100%', padding: '20px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '22px', fontWeight: '900', fontSize: '1.1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px', boxShadow: '0 10px 25px var(--primary-glow)' }}
             >
-                <Share2 size={20} /> ARKADAŞLARINI DAVET ET
+                <Share2 size={20} /> {t('profile.invite_friends')}
             </button>
         </motion.div>
     );
@@ -757,30 +758,30 @@ const PartnersScreen = ({ setSubPage, t, handleOpenLink }) => (
             <div style={{ padding: '25px', display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'linear-gradient(135deg, rgba(124,58,237,0.1), rgba(0,0,0,0))' }}>
                 <img src="https://storage.dyor.io/jettons/EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-/image.jpeg" style={{ width: '80px', height: '80px', borderRadius: '50%', marginBottom: '15px', border: '2px solid var(--primary)' }} alt="TASTE" />
                 <h3 style={{ margin: '0 0 5px 0', fontSize: '1.4rem', fontWeight: '900' }}>TASTE</h3>
-                <span style={{ fontSize: '0.75rem', fontWeight: '900', color: 'var(--primary)', background: 'rgba(99,102,241,0.1)', padding: '4px 12px', borderRadius: '10px' }}>Stratejik İş Ortağımız</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: '900', color: 'var(--primary)', background: 'rgba(99,102,241,0.1)', padding: '4px 12px', borderRadius: '10px' }}>{t('profile.partner_title')}</span>
             </div>
             
             <div style={{ padding: '20px' }}>
                 <p style={{ margin: '0 0 20px 0', fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center', lineHeight: '1.6' }}>
-                    QAI Wallet & TASTE işbirliğiyle yeni nesil Web4 deneyimi.
+                    {t('profile.partner_desc')}
                 </p>
 
                 <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '20px', padding: '15px', marginBottom: '15px', border: '1px solid var(--glass-border)' }}>
-                    <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '5px' }}>TON KONTRAT ADRESİ</div>
+                    <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold', marginBottom: '5px' }}>{t('profile.contract_address')}</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#fff', opacity: 0.8 }}>EQB0...VWUxZc-</span>
-                        <div onClick={() => { navigator.clipboard.writeText('EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-'); alert('Kontrat kopyalandı!'); }} style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 'bold' }}>
-                            <Copy size={14} /> Kopyala
+                        <div onClick={() => { navigator.clipboard.writeText('EQB0beTxStmdhVri4s-cYlwYJaG_ZiR5lpLufCNC2VWUxZc-'); alert(t('profile.copy_contract')); }} style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 'bold' }}>
+                            <Copy size={14} /> {t('home.copyBtn')}
                         </div>
                     </div>
                 </div>
 
                 <div style={{ display: 'grid', gap: '10px' }}>
                     <button onClick={() => handleOpenLink('https://t.me/taste_miniapp/1')} style={{ width: '100%', padding: '16px', borderRadius: '18px', background: '#2ca5e0', color: '#fff', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontSize: '0.95rem', cursor: 'pointer' }}>
-                        <MessageCircle size={20} /> Telegram Kanalı
+                        <MessageCircle size={20} /> {t('profile.official_channel')}
                     </button>
                     <button onClick={() => handleOpenLink('https://t.me/taste_launch_bot')} style={{ width: '100%', padding: '16px', borderRadius: '18px', background: 'var(--primary)', color: '#fff', border: 'none', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontSize: '0.95rem', cursor: 'pointer' }}>
-                        <Smartphone size={20} /> Mini Uygulama
+                        <Smartphone size={20} /> {t('profile.mini_app')}
                     </button>
                 </div>
             </div>

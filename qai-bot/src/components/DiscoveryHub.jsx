@@ -197,8 +197,8 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <ChevronLeft size={28} onClick={onBack} style={{ cursor: 'pointer' }} />
           <div>
-            <h2 style={{ margin: 0, fontWeight: '900', fontSize: '1.25rem' }}>Token Discovery</h2>
-            {lastUpdate && <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>Son: {lastUpdate.toLocaleTimeString()}</div>}
+            <h2 style={{ margin: 0, fontWeight: '900', fontSize: '1.25rem' }}>{t('discovery.title')}</h2>
+            {lastUpdate && <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)' }}>{t('staking.last_update') || 'Son'}: {lastUpdate.toLocaleTimeString()}</div>}
           </div>
         </div>
         <motion.div whileTap={{ scale: 0.9 }} onClick={load}
@@ -210,14 +210,14 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
       {/* Marquee Banner */}
       <div style={{ background: 'linear-gradient(90deg, rgba(124,58,237,0.15), rgba(236,72,153,0.15))', borderTop: '1px solid rgba(124,58,237,0.2)', borderBottom: '1px solid rgba(236,72,153,0.2)', padding: '8px 0', marginBottom: '20px', overflow: 'hidden', whiteSpace: 'nowrap' }}>
         <motion.div animate={{ x: ['100%', '-100%'] }} transition={{ repeat: Infinity, duration: 20, ease: 'linear' }} style={{ display: 'inline-block', color: '#f472b6', fontSize: '0.8rem', fontWeight: '700', letterSpacing: '1px' }}>
-          🚀 YENİ FIRSATLARI KAÇIRMAYIN! QAI'DE LİSTELEMEK İÇİN BİZ BURADAYIZ! 🚀 TASTE ALIM SATIMA AÇIKTIR! 🚀 KENDİ TOKENİNİZİ LİSTELEYİN VE YATIRIMCILARLA BULUŞUN! 🚀
+          🚀 {t('discovery.promo_1') || 'YENİ FIRSATLARI KAÇIRMAYIN!'} 🚀 {t('discovery.promo_2') || 'TASTE ALIM SATIMA AÇIKTIR!'} 🚀 {t('discovery.promo_3') || 'KENDİ TOKENİNİZİ LİSTELEYİN!'} 🚀
         </motion.div>
       </div>
 
       <div style={{ padding: '0 20px' }}>
         {/* Filter Tabs */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '14px', overflowX: 'auto', scrollbarWidth: 'none' }}>
-          {[{ id: 'new', icon: <Rocket size={13} />, label: 'Yeni Çıkanlar' }, { id: 'trending', icon: <Flame size={13} />, label: 'Trending' }, { id: 'search', icon: <Search size={13} />, label: 'Ara' }].map(f => (
+          {[{ id: 'new', icon: <Rocket size={13} />, label: t('discovery.new_tokens') }, { id: 'trending', icon: <Flame size={13} />, label: t('discovery.trending') }, { id: 'search', icon: <Search size={13} />, label: t('welcome.search') || 'Ara' }].map(f => (
             <motion.button key={f.id} whileTap={{ scale: 0.95 }} onClick={() => setFilter(f.id)}
               style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '8px 14px', borderRadius: '12px', border: 'none', cursor: 'pointer', whiteSpace: 'nowrap', background: filter === f.id ? 'var(--primary)' : 'var(--bg-card)', color: filter === f.id ? '#fff' : 'var(--text-muted)', fontWeight: '700', fontSize: '0.78rem' }}>
               {f.icon} {f.label}
@@ -229,7 +229,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
         {filter === 'search' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', background: 'var(--bg-card)', borderRadius: '14px', padding: '11px 14px', border: '1px solid var(--glass-border)', marginBottom: '14px' }}>
             <Search size={15} color="var(--text-muted)" />
-            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Token adı, sembol veya kontrat adresi..."
+            <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={t('discovery.search_placeholder')}
               style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '0.88rem', outline: 'none', width: '100%' }} />
             {searchQuery && <X size={15} color="var(--text-muted)" onClick={() => setSearchQuery('')} style={{ cursor: 'pointer' }} />}
           </div>
@@ -241,7 +241,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
             {chains.map(c => (
               <button key={c} onClick={() => setChain(c)}
                 style={{ padding: '5px 11px', borderRadius: '9px', border: chain === c ? '1px solid var(--primary)' : '1px solid var(--glass-border)', cursor: 'pointer', whiteSpace: 'nowrap', background: chain === c ? 'rgba(124,58,237,0.15)' : 'var(--bg-card)', color: chain === c ? 'var(--primary)' : 'var(--text-muted)', fontWeight: '700', fontSize: '0.7rem' }}>
-                {c === 'all' ? 'Tümü' : c}
+                {c === 'all' ? (t('welcome.all') || 'Tümü') : c}
               </button>
             ))}
           </div>
@@ -251,7 +251,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
         {todayTrend.length > 0 && (
           <div style={{ marginBottom: '18px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <div style={{ fontSize: '0.65rem', fontWeight: '900', color: '#f59e0b', letterSpacing: '1px' }}>🔥 QAI'DE TREND OLANLAR</div>
+              <div style={{ fontSize: '0.65rem', fontWeight: '900', color: '#f59e0b', letterSpacing: '1px' }}>{t('discovery.qai_trending')}</div>
               <div style={{ flex: 1, height: '1px', background: 'rgba(245,158,11,0.2)' }} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -269,7 +269,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
                         <span style={{ fontWeight: '900', fontSize: '0.9rem' }}>{t.symbol}</span>
                         <span style={{ fontSize: '0.55rem', fontWeight: '900', background: isVip ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)', color: isVip ? '#22c55e' : '#ef4444', padding: '2px 6px', borderRadius: '5px' }}>{isVip ? 'VIP 48s' : 'TREND 24s'}</span>
                       </div>
-                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t.name} · {t.network} · {hoursLeft}s kaldı</div>
+                      <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t.name} · {t.network} · {hoursLeft} {t('discovery.hours_left')}</div>
                     </div>
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <button onClick={() => { 
@@ -280,7 +280,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
                         }
                       }}
                         style={{ padding: '7px 11px', background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: '9px', color: 'var(--primary)', fontSize: '0.65rem', fontWeight: '700', cursor: 'pointer' }}>
-                        + Ekle
+                        + {t('discovery.add')}
                       </button>
                       {isVip && (
                         <button onClick={() => { 
@@ -305,17 +305,15 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
 
         {/* Stats */}
         <div style={{ background: 'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(167,139,250,0.05))', borderRadius: '18px', padding: '14px 16px', border: '1px solid rgba(124,58,237,0.2)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '34px', height: '34px', background: 'var(--primary)', borderRadius: '11px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={17} color="#fff" />
             </div>
             <div>
-              <div style={{ fontWeight: '900', fontSize: '0.82rem' }}>{tokens.length} Token Bulundu</div>
+              <div style={{ fontWeight: '900', fontSize: '0.82rem' }}>{tokens.length} {t('discovery.found')}</div>
               <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>DexScreener + GeckoTerminal + CoinGecko</div>
             </div>
           </div>
           <button onClick={() => setTab('listing')}
             style={{ background: 'var(--primary)', color: '#fff', border: 'none', padding: '7px 13px', borderRadius: '11px', fontWeight: '900', fontSize: '0.7rem', cursor: 'pointer' }}>
-            Listele
+            {t('discovery.list_btn')}
           </button>
         </div>
 
@@ -324,7 +322,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
             <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
               style={{ width: '36px', height: '36px', border: '3px solid var(--primary)', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 14px' }} />
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>Tokenlar taranıyor...</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{t('discovery.scanning')}</p>
           </div>
         )}
 
@@ -348,7 +346,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: '900', fontSize: '0.88rem' }}>{token.symbol?.slice(0, 10)}</span>
-                      {token.isNew && <span style={{ fontSize: '0.5rem', background: 'rgba(34,197,94,0.15)', color: '#22c55e', padding: '1px 5px', borderRadius: '4px', fontWeight: '900' }}>YENİ</span>}
+                      {token.isNew && <span style={{ fontSize: '0.5rem', background: 'rgba(34,197,94,0.15)', color: '#22c55e', padding: '1px 5px', borderRadius: '4px', fontWeight: '900' }}>{t('discovery.new_badge') || 'YENİ'}</span>}
                       {token.isPump && <span style={{ fontSize: '0.5rem', background: 'rgba(34,197,94,0.2)', color: '#22c55e', padding: '1px 5px', borderRadius: '4px', fontWeight: '900' }}>PUMP</span>}
                       {token.isTrending && <span style={{ fontSize: '0.5rem', background: 'rgba(245,158,11,0.15)', color: '#f59e0b', padding: '1px 5px', borderRadius: '4px', fontWeight: '900' }}>🔥</span>}
                     </div>
@@ -357,7 +355,7 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '3px' }}>
                     <div style={{ display: 'flex', gap: '7px', fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: '600' }}>
                       {token.volume > 0 && <span style={{ color: 'rgba(255,255,255,0.4)' }}>Vol: ${(token.volume / 1000).toFixed(0)}k</span>}
-                      <span style={{ color: score > 70 ? '#22c55e' : score > 40 ? '#f59e0b' : '#ef4444' }}>Güven: {score}</span>
+                      <span style={{ color: score > 70 ? '#22c55e' : score > 40 ? '#f59e0b' : '#ef4444' }}>{t('discovery.score') || 'Güven'}: {score}</span>
                     </div>
                     {token.change !== 0 && (
                       <span style={{ fontSize: '0.68rem', fontWeight: '900', color: isUp ? '#22c55e' : '#ef4444' }}>{isUp ? '▲' : '▼'}{Math.abs(token.change).toFixed(1)}%</span>
@@ -370,20 +368,20 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
         </div>
 
         {!loading && tokens.length === 0 && filter === 'search' && searchQuery.length > 1 && (
-          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>"{searchQuery}" için sonuç bulunamadı</div>
+          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '0.85rem' }}>"{searchQuery}" {t('discovery.none_found')}</div>
         )}
       </div>
 
       {/* Token Detail Modal */}
       <AnimatePresence>
-        {selected && <TokenDetailModal token={selected} onClose={() => setSelected(null)} addNewToken={addNewToken} setTab={setTab} setActiveToken={setActiveToken} />}
+        {selected && <TokenDetailModal token={selected} onClose={() => setSelected(null)} addNewToken={addNewToken} setTab={setTab} setActiveToken={setActiveToken} t={t} />}
       </AnimatePresence>
     </motion.div>
   );
 };
 
 // ─── TOKEN DETAIL MODAL ──────────────────────────────────────────────────────
-const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken }) => {
+const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken, t }) => {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState(false);
   const score = scoreToken(token);
@@ -424,7 +422,7 @@ const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken 
   const explorerUrl = (explorerMap[token.chain] || 'https://dexscreener.com/') + (token.contract || token.id);
 
   const scoreColor = score > 70 ? '#22c55e' : score > 40 ? '#f59e0b' : '#ef4444';
-  const scoreLabel = score > 70 ? 'Güvenli Görünüyor' : score > 40 ? 'Dikkatli Ol' : '⚠️ Riskli';
+  const scoreLabel = score > 70 ? t('discovery.safe') : score > 40 ? t('discovery.warn') : t('discovery.risky');
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -449,22 +447,22 @@ const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken 
         {/* Scam Score */}
         <div style={{ background: `rgba(${score > 70 ? '34,197,94' : score > 40 ? '245,158,11' : '239,68,68'},0.08)`, borderRadius: '16px', padding: '14px 16px', border: `1px solid rgba(${score > 70 ? '34,197,94' : score > 40 ? '245,158,11' : '239,68,68'},0.2)`, marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', marginBottom: '3px' }}>GÜVENLİK PUANI</div>
+            <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', marginBottom: '3px' }}>{t('discovery.scam_score')}</div>
             <div style={{ fontSize: '1.4rem', fontWeight: '900', color: scoreColor }}>{score}/100</div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '0.78rem', fontWeight: '900', color: scoreColor }}>{scoreLabel}</div>
-            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', marginTop: '2px' }}>Likidite + Hacim + MC analizi</div>
+            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', marginTop: '2px' }}>{t('discovery.analytics')}</div>
           </div>
         </div>
 
         {/* Stats Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '9px', marginBottom: '16px' }}>
           {[
-            { label: 'Fiyat', value: token.price > 0 ? `$${token.price.toLocaleString(undefined, { maximumFractionDigits: 8 })}` : '—' },
-            { label: '24s Değişim', value: `${token.change >= 0 ? '+' : ''}${token.change.toFixed(2)}%`, color: token.change >= 0 ? '#22c55e' : '#ef4444' },
-            { label: 'Likidite', value: token.liquidity > 0 ? `$${(token.liquidity / 1000).toFixed(1)}k` : '—' },
-            { label: 'Hacim (24s)', value: token.volume > 0 ? `$${(token.volume / 1000).toFixed(1)}k` : '—' },
+            { label: t('discovery.price'), value: token.price > 0 ? `$${token.price.toLocaleString(undefined, { maximumFractionDigits: 8 })}` : '—' },
+            { label: t('discovery.change24h'), value: `${token.change >= 0 ? '+' : ''}${token.change.toFixed(2)}%`, color: token.change >= 0 ? '#22c55e' : '#ef4444' },
+            { label: t('discovery.liquidity'), value: token.liquidity > 0 ? `$${(token.liquidity / 1000).toFixed(1)}k` : '—' },
+            { label: t('discovery.volume24h'), value: token.volume > 0 ? `$${(token.volume / 1000).toFixed(1)}k` : '—' },
           ].map(({ label, value, color }) => (
             <div key={label} style={{ background: 'var(--bg-card)', borderRadius: '13px', padding: '13px', border: '1px solid var(--glass-border)' }}>
               <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: '700', marginBottom: '4px' }}>{label}</div>
@@ -477,9 +475,9 @@ const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken 
         {token.contract && (
           <div style={{ background: 'var(--bg-card)', borderRadius: '13px', padding: '13px', border: '1px solid var(--glass-border)', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-              <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: '700' }}>KONTRAT ADRESİ</span>
+              <span style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontWeight: '700' }}>{t('discovery.contract')}</span>
               <div onClick={copy} style={{ display: 'flex', alignItems: 'center', gap: '4px', color: copied ? '#22c55e' : 'var(--primary)', cursor: 'pointer', fontSize: '0.68rem', fontWeight: '700' }}>
-                {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Kopyalandı' : 'Kopyala'}
+                {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? t('discovery.added') : t('discovery.add')}
               </div>
             </div>
             <div style={{ fontSize: '0.66rem', wordBreak: 'break-all', color: 'rgba(255,255,255,0.5)' }}>{token.contract}</div>
@@ -490,24 +488,24 @@ const TokenDetailModal = ({ token, onClose, addNewToken, setTab, setActiveToken 
         {score < 50 && (
           <div style={{ background: 'rgba(239,68,68,0.08)', borderRadius: '13px', padding: '12px 14px', border: '1px solid rgba(239,68,68,0.2)', marginBottom: '16px', display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
             <AlertTriangle size={16} color="#ef4444" style={{ flexShrink: 0, marginTop: '1px' }} />
-            <span style={{ fontSize: '0.7rem', color: '#ef4444', lineHeight: 1.4 }}>Bu token düşük likidite veya yüksek risk göstergelerine sahip. Yatırım yapmadan önce araştırın.</span>
+            <span style={{ fontSize: '0.7rem', color: '#ef4444', lineHeight: 1.4 }}>{t('discovery.risk_msg')}</span>
           </div>
         )}
 
         <div style={{ background: 'rgba(99,102,241,0.1)', border: '1px solid rgba(99,102,241,0.2)', borderRadius: '12px', padding: '10px 12px', marginBottom: '16px', fontSize: '0.7rem', color: '#a5b4fc', display: 'flex', gap: '8px' }}>
           <ShieldCheck size={16} color="#a5b4fc" style={{ flexShrink: 0 }} />
-          <span><b>Aklınızda Bulunsun:</b> Cüzdana Ekle ("+ Ekle") butonuna basmadığınız tokenlar ana ekranınızda bakiye olarak <b>gözükmez</b>. Alım yapmadan önce mutlaka cüzdana ekleyin! Ayrıca QAI havuzunda olmayan coinleri yukarıdaki Explorer linkinden diğer DEX platformlarından inceleyebilirsiniz.</span>
+          <span><b>{t('discovery.reminder_title')}</b> {t('discovery.reminder_msg')}</span>
         </div>
 
         {/* Actions */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '9px' }}>
           <a href={explorerUrl} target="_blank" rel="noreferrer"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '13px', background: 'rgba(255,255,255,0.05)', borderRadius: '13px', border: '1px solid var(--glass-border)', color: '#fff', textDecoration: 'none', fontWeight: '700', fontSize: '0.75rem' }}>
-            <ExternalLink size={14} /> Explorer
+            <ExternalLink size={14} /> {t('discovery.explorer') || 'Explorer'}
           </a>
           <button onClick={handleAdd} disabled={added}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '13px', background: added ? 'rgba(34,197,94,0.15)' : 'rgba(124,58,237,0.2)', borderRadius: '13px', border: '1px solid rgba(124,58,237,0.3)', color: '#fff', fontWeight: '700', fontSize: '0.75rem', cursor: 'pointer' }}>
-            {added ? <><Check size={14} /> Eklendi</> : <><Plus size={14} /> Ekle</>}
+            {added ? <><Check size={14} /> {t('discovery.added')}</> : <><Plus size={14} /> {t('discovery.add')}</>}
           </button>
           <button onClick={handleSwap}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '13px', background: 'var(--primary)', borderRadius: '13px', border: 'none', color: '#fff', fontWeight: '700', fontSize: '0.75rem', cursor: 'pointer' }}>

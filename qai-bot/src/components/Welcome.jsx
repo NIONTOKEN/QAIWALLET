@@ -63,7 +63,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
             setScreen('pin');
         }
      } else {
-        setError('Incorrect word order! Please try again.');
+        setError(t('welcome.incorrectOrder') || 'Incorrect word order! Please try again.');
         setTimeout(() => setError(''), 2000);
      }
   };
@@ -94,7 +94,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
         if (pin === confirmPin) {
             setScreen('name');
         } else {
-            setError('PINs do not match. Try again.');
+            setError(t('welcome.incorrectOrder') || 'PINs do not match. Try again.');
             setPin('');
             setConfirmPin('');
             setIsConfirmingPin(false);
@@ -120,7 +120,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
       setWalletData(walletObj);
       setHasWallet(true);
     } catch (e) {
-      setError('Error creating wallet: ' + e.message);
+      setError((t('welcome.errorCreating') || 'Error: ') + e.message);
       setLoading(false);
     }
   };
@@ -131,7 +131,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
     const trimmed = importPhrase.trim().toLowerCase();
     const isValid = await validateMnemonic(trimmed);
     if (!isValid) {
-       setError("Invalid mnemonic phrase. Please check and try again.");
+       setError(t('welcome.invalidMnemonic') || "Invalid mnemonic phrase. Please check and try again.");
        setLoading(false);
        return;
     }
@@ -184,7 +184,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
             )}
             {!onCancel && (
               <div onClick={() => setScreen('language')} style={{ position: 'absolute', top: '20px', left: '20px', display: 'flex', alignItems: 'center', gap: '6px', color: '#71717a', cursor: 'pointer', fontSize: '0.9rem' }}>
-                <ChevronLeft size={20} /> Back
+                <ChevronLeft size={20} /> {t('welcome.back')}
               </div>
             )}
             <div style={{ width: '100px', height: '100px', background: 'linear-gradient(135deg, #6366f1, #4f46e5)', borderRadius: '30px', display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '25px', boxShadow: '0 20px 40px rgba(99,102,241,0.3)' }}>
@@ -202,13 +202,13 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                   onClick={() => setIs24Words(false)} 
                   style={{ flex: 1, padding: '12px', background: !is24Words ? 'rgba(99,102,241,0.2)' : 'rgba(255,255,255,0.05)', color: !is24Words ? '#6366f1' : '#71717a', border: !is24Words ? '1px solid #6366f1' : '1px solid transparent', borderRadius: '15px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
                 >
-                  12 Word (Fast)
+                  12 {t('welcome.word')} ({t('welcome.fast')})
                 </button>
                 <button 
                   onClick={() => setIs24Words(true)} 
                   style={{ flex: 1, padding: '12px', background: is24Words ? 'rgba(99,102,241,0.2)' : 'rgba(255,255,255,0.05)', color: is24Words ? '#6366f1' : '#71717a', border: is24Words ? '1px solid #6366f1' : '1px solid transparent', borderRadius: '15px', fontSize: '0.8rem', fontWeight: 'bold', cursor: 'pointer' }}
                 >
-                  24 Word (Ultra Safe)
+                  24 {t('welcome.word')} ({t('welcome.ultraSafe')})
                 </button>
             </div>
 
@@ -218,7 +218,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
 
             {onCancel && (
               <button onClick={onCancel} style={{ width: '100%', padding: '18px', background: 'transparent', color: 'var(--text-muted)', borderRadius: '20px', border: '1px solid var(--glass-border)', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer' }}>
-                Cancel
+                {t('profile.no')}
               </button>
             )}
           </motion.div>
@@ -248,8 +248,8 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
         {/* 3. VERIFY SCREEN (Karma Seçim Sistemi) */}
         {screen === 'verify' && (
             <motion.div key="verify" initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} style={{ padding: '25px', paddingBottom: '50px' }}>
-                <h2 style={{ fontSize: '1.6rem', fontWeight: '900', marginBottom: '8px' }}>Verify Wallet</h2>
-                <p style={{ color: '#71717a', fontSize: '0.9rem', marginBottom: '25px' }}>Select the words in order to confirm your wallet.</p>
+                <h2 style={{ fontSize: '1.6rem', fontWeight: '900', marginBottom: '8px' }}>{t('welcome.verifyTitle')}</h2>
+                <p style={{ color: '#71717a', fontSize: '0.9rem', marginBottom: '25px' }}>{t('welcome.verifyDesc')}</p>
                 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '100px', background: '#18181b', padding: '15px', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.05)', marginBottom: '25px' }}>
                     {selectedWords.map((word, i) => (
@@ -259,7 +259,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                     ))}
                     {selectedWords.length < (mnemonic.split(/\s+/).filter(w => w !== '').length) && (
                         <span style={{ color: '#71717a', fontSize: '0.85rem', display: 'flex', alignItems: 'center' }}>
-                           Select word {selectedWords.length + 1}
+                           {t('welcome.selectWordPrefix')} {selectedWords.length + 1}
                         </span>
                     )}
                 </div>
@@ -295,7 +295,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                    onClick={() => { setSelectedWords([]); setScreen('create'); }}
                    style={{ textAlign: 'center', marginTop: '30px', color: 'var(--text-muted)', fontSize: '0.9rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}
                 >
-                    <ChevronLeft size={18} /> Go Back & View Again
+                    <ChevronLeft size={18} /> {t('welcome.goBackView')}
                 </div>
             </motion.div>
         )}
@@ -303,8 +303,8 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
         {/* 4. PIN SCREEN */}
         {screen === 'pin' && (
             <motion.div key="pin" initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ padding: '40px 30px', textAlign: 'center', minHeight: '80vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <h2 style={{ fontSize: '1.8rem', fontWeight: '900', marginBottom: '8px' }}>{isConfirmingPin ? 'Confirm PIN' : 'Create PIN'}</h2>
-                <p style={{ color: '#71717a', marginBottom: '35px', fontSize: '0.9rem' }}>Enter a 6-digit code to protect your wallet.</p>
+                <h2 style={{ fontSize: '1.8rem', fontWeight: '900', marginBottom: '8px' }}>{isConfirmingPin ? t('welcome.confirmPin') : t('welcome.createPin')}</h2>
+                <p style={{ color: '#71717a', marginBottom: '35px', fontSize: '0.9rem' }}>{t('welcome.pinDesc')}</p>
 
                 {/* PIN Dots */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginBottom: '40px' }}>
@@ -337,14 +337,14 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                 <div style={{ width: '70px', height: '70px', background: 'linear-gradient(135deg,#6366f1,#4f46e5)', borderRadius: '22px', display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '0 auto 20px', boxShadow: '0 10px 25px rgba(99,102,241,0.3)' }}>
                     <span style={{ fontSize: '2rem' }}>🏷️</span>
                 </div>
-                <h2 style={{ fontSize: '1.8rem', fontWeight: '900', marginBottom: '8px' }}>Name Your Wallet</h2>
-                <p style={{ color: '#71717a', marginBottom: '35px', fontSize: '0.9rem' }}>Give this wallet a name so you can identify it easily.</p>
+                <h2 style={{ fontSize: '1.8rem', fontWeight: '900', marginBottom: '8px' }}>{t('welcome.nameWallet')}</h2>
+                <p style={{ color: '#71717a', marginBottom: '35px', fontSize: '0.9rem' }}>{t('welcome.nameDesc')}</p>
 
                 <input
                     type="text"
                     value={walletName}
                     onChange={e => setWalletName(e.target.value)}
-                    placeholder="e.g. Main Wallet, Trading, DeFi..."
+                    placeholder={t('welcome.placeholderName')}
                     maxLength={24}
                     style={{ width: '100%', background: '#27272a', border: '2px solid #3f3f46', padding: '18px', borderRadius: '20px', color: '#fff', fontSize: '1.1rem', outline: 'none', marginBottom: '20px', boxSizing: 'border-box', textAlign: 'center', fontWeight: '700' }}
                 />
@@ -352,12 +352,12 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                 <button
                     onClick={() => handleFinalize(mnemonic, pin, walletName || 'My Wallet')}
                     style={{ width: '100%', padding: '18px', background: 'var(--primary)', color: '#fff', borderRadius: '20px', border: 'none', fontSize: '1.1rem', fontWeight: '900', cursor: 'pointer', marginBottom: '12px' }}>
-                    Create Wallet
+                    {t('welcome.create')}
                 </button>
                 <button
                     onClick={() => handleFinalize(mnemonic, pin, 'My Wallet')}
                     style={{ width: '100%', padding: '14px', background: 'transparent', color: '#71717a', borderRadius: '20px', border: '1px solid rgba(255,255,255,0.1)', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
-                    Skip
+                    {t('welcome.skip')}
                 </button>
             </motion.div>
         )}
@@ -367,9 +367,9 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
             <motion.div key="import" initial={{ x: 300, opacity: 0 }} animate={{ x: 0, opacity: 1 }} style={{ padding: '25px', display: 'flex', flexDirection: 'column', height: '90vh' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '20px' }}>
                     <ChevronLeft size={28} onClick={() => setScreen('main')} style={{ cursor: 'pointer' }} />
-                    <h2 style={{ fontSize: '1.6rem', fontWeight: '900', margin: 0 }}>Import Wallet</h2>
+                    <h2 style={{ fontSize: '1.6rem', fontWeight: '900', margin: 0 }}>{t('welcome.importTitle')}</h2>
                 </div>
-                <p style={{ color: '#71717a', marginBottom: '25px', fontSize: '0.9rem' }}>Enter your 12 or 24 word mnemonic phrase.</p>
+                <p style={{ color: '#71717a', marginBottom: '25px', fontSize: '0.9rem' }}>{t('welcome.importDesc')}</p>
                 
                 {/* Visual Words Grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', background: '#18181b', padding: '15px', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.05)', marginBottom: '20px', maxHeight: '200px', overflowY: 'auto' }}>
@@ -440,13 +440,13 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                         }}
                         style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.05)', color: '#a1a1aa', borderRadius: '15px', border: '1px solid rgba(255,255,255,0.1)', fontSize: '0.85rem', fontWeight: 'bold' }}
                     >
-                        Paste From Clipboard
+                        {t('welcome.pasteClipboard')}
                     </button>
                     <button 
                         onClick={() => { setImportPhrase(''); setCurrentWord(''); }}
                         style={{ padding: '12px', background: 'rgba(239,68,68,0.05)', color: '#ef4444', borderRadius: '15px', border: '1px solid rgba(239,68,68,0.1)', fontSize: '0.85rem', fontWeight: 'bold' }}
                     >
-                        Clear
+                        {t('welcome.clear')}
                     </button>
                 </div>
                 
@@ -461,7 +461,7 @@ const Welcome = ({ setHasWallet, setWalletData, t, lang, setLang, onCancel }) =>
                     onClick={handleImport} 
                     style={{ width: '100%', marginTop: 'auto', padding: '20px', background: 'var(--primary)', color: '#fff', borderRadius: '22px', border: 'none', fontSize: '1.2rem', fontWeight: '900', cursor: 'pointer', opacity: importPhrase.split(/\s+/).filter(w => (w !== '')).length < 12 ? 0.4 : 1 }}
                 >
-                    IMPORT WALLET
+                    {t('welcome.importTitle').toUpperCase()}
                 </button>
             </motion.div>
         )}

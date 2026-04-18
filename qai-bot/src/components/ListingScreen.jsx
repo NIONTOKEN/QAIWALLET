@@ -116,8 +116,8 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
             <ChevronLeft size={20} />
           </div>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: '900' }}>Token Listele</h2>
-            <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>Projenizi QAI ekosistemiyle bulusturun</p>
+            <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: '900' }}>{t('listing.title')}</h2>
+            <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)' }}>{t('listing.subtitle')}</p>
           </div>
         </div>
 
@@ -126,13 +126,13 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
             <div style={{ background: 'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(236,72,153,0.08))', padding: '20px', borderRadius: '22px', border: '1px solid rgba(124,58,237,0.2)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                 <Gem size={22} color="#f472b6" />
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '900' }}>Kuresel Pazara Acil</h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '900' }}>{t('listing.expand')}</h3>
               </div>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>Tokeninizi QAI Wallet kullanicilarina tanitin. Otomatik guvenlik puanlamasi ile yatirimcilarin guvenini kazanin.</p>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{t('listing.expand_desc')}</p>
             </div>
             <div style={{ background: 'var(--bg-card)', padding: '18px', borderRadius: '20px', border: '1px solid var(--glass-border)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>AG</label>
+                <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.network')}</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
                   {['TON', 'BNB', 'ETH', 'ARB', 'BASE', 'MATIC', 'MONAD'].map(n => (
                     <button key={n} onClick={() => setTokenData(p => ({ ...p, network: n }))}
@@ -142,7 +142,7 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
               </div>
               <div>
                 <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>
-                  KONTRAT ADRESI {scoring && <span style={{ color: 'var(--primary)' }}>Analiz ediliyor...</span>}
+                  {t('listing.contract')} {scoring && <span style={{ color: 'var(--primary)' }}>{t('listing.analyzing')}</span>}
                 </label>
                 <input value={tokenData.contract} onChange={e => setTokenData(p => ({ ...p, contract: e.target.value.trim() }))} placeholder="0x... veya TON adresi"
                   style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
@@ -150,7 +150,7 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
               {scoreData && (
                 <div style={{ background: `rgba(${scoreData.score > 70 ? '34,197,94' : scoreData.score > 40 ? '245,158,11' : '239,68,68'},0.08)`, borderRadius: '14px', padding: '14px', border: `1px solid rgba(${scoreData.score > 70 ? '34,197,94' : scoreData.score > 40 ? '245,158,11' : '239,68,68'},0.2)` }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted)' }}>GUVENLIK ANALIZI</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted)' }}>{t('listing.analytics')}</span>
                     <span style={{ fontSize: '1.1rem', fontWeight: '900', color: scoreColor }}>{scoreData.score}/100</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.7rem' }}>
@@ -160,36 +160,36 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
                   {scoreData.poolAddress && (
                     <a href={`https://dexscreener.com/search?q=${scoreData.poolAddress}`} target="_blank" rel="noreferrer"
                       style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--primary)', fontSize: '0.65rem', marginTop: '8px', textDecoration: 'none' }}>
-                      <ExternalLink size={11} /> Havuzu Goruntule
+                      <ExternalLink size={11} /> {t('listing.view_pool')}
                     </a>
                   )}
                 </div>
               )}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>SEMBOL</label>
+                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.symbol')}</label>
                   <input value={tokenData.symbol} onChange={e => setTokenData(p => ({ ...p, symbol: e.target.value }))} placeholder="PEPE"
                     style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>TOKEN ADI</label>
+                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.token_name')}</label>
                   <input value={tokenData.name} onChange={e => setTokenData(p => ({ ...p, name: e.target.value }))} placeholder="Pepe Coin"
                     style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
                 </div>
               </div>
               <div>
-                <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>WEBSITE</label>
+                <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.website')}</label>
                 <input value={tokenData.website} onChange={e => setTokenData(p => ({ ...p, website: e.target.value }))} placeholder="https://..."
                   style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
-                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>TELEGRAM</label>
+                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.telegram')}</label>
                   <input value={tokenData.telegram} onChange={e => setTokenData(p => ({ ...p, telegram: e.target.value }))} placeholder="@..."
                     style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>TWITTER/X</label>
+                  <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '6px' }}>{t('listing.twitter')}</label>
                   <input value={tokenData.twitter} onChange={e => setTokenData(p => ({ ...p, twitter: e.target.value }))} placeholder="@..."
                     style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', padding: '12px 14px', borderRadius: '13px', color: '#fff', fontSize: '0.85rem', outline: 'none' }} />
                 </div>
@@ -197,14 +197,14 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
             </div>
             <button disabled={!tokenData.contract || !tokenData.symbol} onClick={() => setStep(2)}
               style={{ width: '100%', padding: '18px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', fontSize: '1rem', cursor: 'pointer', opacity: (!tokenData.contract || !tokenData.symbol) ? 0.5 : 1 }}>
-              Devam Et <ArrowRight size={16} style={{ verticalAlign: 'middle', marginLeft: '4px' }} />
+              {t('listing.continue')} <ArrowRight size={16} style={{ verticalAlign: 'middle', marginLeft: '4px' }} />
             </button>
           </div>
         )}
 
         {step === 2 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <h3 style={{ margin: 0, fontWeight: '900', fontSize: '1.1rem' }}>Listeleme Paketi Sec</h3>
+            <h3 style={{ margin: 0, fontWeight: '900', fontSize: '1.1rem' }}>{t('listing.select_tier')}</h3>
             {Object.entries(tiers).map(([key, tier]) => (
               <div key={key} onClick={() => setSelectedTier(key)}
                 style={{ background: selectedTier === key ? 'rgba(124,58,237,0.1)' : 'rgba(255,255,255,0.02)', border: selectedTier === key ? '1px solid var(--primary)' : '1px solid var(--glass-border)', padding: '18px', borderRadius: '20px', cursor: 'pointer', position: 'relative', overflow: 'hidden' }}>
@@ -219,10 +219,10 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
               </div>
             ))}
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => setStep(1)} style={{ padding: '16px', background: 'transparent', color: '#fff', border: '1px solid var(--glass-border)', borderRadius: '16px', fontWeight: '900', flex: 0.35, cursor: 'pointer' }}>Geri</button>
+              <button onClick={() => setStep(1)} style={{ padding: '16px', background: 'transparent', color: '#fff', border: '1px solid var(--glass-border)', borderRadius: '16px', fontWeight: '900', flex: 0.35, cursor: 'pointer' }}>{t('listing.back')}</button>
               <button onClick={() => tiers[selectedTier].price === 0 ? (saveListing('free'), setStep(5)) : setStep(3)}
                 style={{ padding: '16px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '16px', fontWeight: '900', flex: 0.65, cursor: 'pointer' }}>
-                {tiers[selectedTier].price === 0 ? 'Ucretsiz Basvur' : 'Odeme Adimi'}
+                {tiers[selectedTier].price === 0 ? t('listing.free_apply') : t('listing.payment_step')}
               </button>
             </div>
           </div>
@@ -231,11 +231,11 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
         {step === 3 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ background: 'var(--bg-card)', padding: '22px', borderRadius: '20px', border: '1px solid var(--glass-border)', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '8px' }}>ODENECEK TUTAR</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '8px' }}>{t('listing.total_pay')}</div>
               <div style={{ fontSize: '2.2rem', fontWeight: '900' }}>${getFinalPrice()}</div>
-              {(paymentMethod === 'taste') && <div style={{ fontSize: '0.72rem', color: '#22c55e', marginTop: '4px' }}>%15 indirim uygulandi</div>}
+              {(paymentMethod === 'taste') && <div style={{ fontSize: '0.72rem', color: '#22c55e', marginTop: '4px' }}>{t('listing.discount_msg')}</div>}
             </div>
-            <h4 style={{ margin: 0, fontSize: '0.82rem', fontWeight: '900', color: 'var(--text-muted)' }}>ODEME YONTEMI</h4>
+            <h4 style={{ margin: 0, fontSize: '0.82rem', fontWeight: '900', color: 'var(--text-muted)' }}>{t('listing.payment_method')}</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {paymentOptions.map(opt => (
                 <div key={opt.id} onClick={() => setPaymentMethod(opt.id)}
@@ -249,16 +249,16 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
               ))}
             </div>
             <div style={{ background: 'var(--bg-card)', padding: '16px', borderRadius: '16px', border: '1px solid var(--glass-border)' }}>
-              <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '8px' }}>ILETISIM NOTU (OPSIYONEL)</label>
-              <textarea value={contactMsg} onChange={e => setContactMsg(e.target.value)} placeholder="Projeniz hakkinda ek bilgi, ekran goruntusu linki veya iletisim bilgisi..." rows={3}
+              <label style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: '700', display: 'block', marginBottom: '8px' }}>{t('listing.contact_note')}</label>
+              <textarea value={contactMsg} onChange={e => setContactMsg(e.target.value)} placeholder={t('listing.contact_placeholder')} rows={3}
                 style={{ width: '100%', background: 'transparent', border: 'none', color: '#fff', fontSize: '0.82rem', outline: 'none', resize: 'none' }} />
             </div>
             {error && <div style={{ padding: '12px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', borderRadius: '12px', fontSize: '0.78rem' }}>{error}</div>}
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => setStep(2)} style={{ padding: '16px', background: 'transparent', color: '#fff', border: '1px solid var(--glass-border)', borderRadius: '16px', fontWeight: '900', flex: 0.35, cursor: 'pointer' }}>Geri</button>
+              <button onClick={() => setStep(2)} style={{ padding: '16px', background: 'transparent', color: '#fff', border: '1px solid var(--glass-border)', borderRadius: '16px', fontWeight: '900', flex: 0.35, cursor: 'pointer' }}>{t('listing.back')}</button>
               <button onClick={handlePayment} disabled={loading}
                 style={{ padding: '16px', background: 'linear-gradient(90deg,#10b981,#059669)', color: '#fff', border: 'none', borderRadius: '16px', fontWeight: '900', flex: 0.65, cursor: 'pointer', opacity: loading ? 0.7 : 1 }}>
-                {loading ? 'Isleniyor...' : 'Onayla ve Ode'}
+                {loading ? t('listing.processing') : t('listing.confirm_pay')}
               </button>
             </div>
           </div>
@@ -269,18 +269,18 @@ const ListingScreen = ({ onBack, walletData, livePrices, balances, t }) => {
             <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'rgba(16,185,129,0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
               <CheckCircle2 color="#10b981" size={40} />
             </div>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: '900', margin: 0 }}>Basvuru Alindi!</h2>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: '900', margin: 0 }}>{t('listing.request_received')}</h2>
             <p style={{ color: 'var(--text-muted)', lineHeight: 1.6, fontSize: '0.85rem', margin: 0 }}>
-              {tiers[selectedTier].price === 0 ? 'Tokeniniz cüzdana eklendi. Kesif Hub\'da gorunur.' : 'Ödemeniz başarıyla alındı. Gerekli incelemelerden sonra "QAI\'de Trend Olanlar" listesine eklenecektir.'}
+              {tiers[selectedTier].price === 0 ? t('listing.success_free') : t('listing.success_paid')}
             </p>
             {tiers[selectedTier].price > 0 && (
               <div style={{ background: 'rgba(99,102,241,0.08)', padding: '14px 18px', borderRadius: '16px', border: '1px solid rgba(99,102,241,0.2)', fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'left', width: '100%' }}>
-                <div style={{ fontWeight: '900', color: '#fff', marginBottom: '6px' }}>Sonraki Adimlar:</div>
-                <div>Admin panelinde basvurunuz inceleniyor</div>
-                <div>Onay sonrasi trend bolumune ekleniyor</div>
+                <div style={{ fontWeight: '900', color: '#fff', marginBottom: '6px' }}>{t('listing.next_steps')}</div>
+                <div>{t('listing.step_review')}</div>
+                <div>{t('listing.step_trend')}</div>
               </div>
             )}
-            <button onClick={onBack} style={{ padding: '16px 40px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', cursor: 'pointer' }}>Ana Sayfaya Don</button>
+            <button onClick={onBack} style={{ padding: '16px 40px', background: 'var(--primary)', color: '#fff', border: 'none', borderRadius: '18px', fontWeight: '900', cursor: 'pointer' }}>{t('listing.back_home')}</button>
           </motion.div>
         )}
       </div>
