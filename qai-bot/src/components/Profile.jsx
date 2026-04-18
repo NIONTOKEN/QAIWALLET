@@ -94,14 +94,14 @@ const Profile = ({ setTab, setHasWallet, setLang, lang, walletData, updateSettin
             <ChevronRight size={22} color="var(--text-muted)" style={{ marginLeft: 'auto' }} />
          </div>
 
-         <GroupLabel text={t('profile.privileges')} />
+         <GroupLabel text={String(t('profile.privileges')).toUpperCase()} />
          <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '10px', marginBottom: '30px', border: '1px solid var(--glass-border)' }}>
-            <MenuItem icon={<CreditCard size={20} color="var(--primary)" />} label={t ? t('profile.my_wallets') || 'My Wallets' : 'My Wallets'} onClick={() => setTab('home_switcher')} />
+            <MenuItem icon={<CreditCard size={20} color="var(--primary)" />} label={t('profile.my_wallets')} onClick={() => setTab('home_switcher')} />
             <MenuItem icon={<Users size={20} color="var(--primary)" />} label={t('profile.referral_title')} onClick={() => setSubPage('referral')} />
             <MenuItem icon={<Handshake size={20} color="var(--primary)" />} label={t('profile.partners')} onClick={() => setSubPage('partners')} border={false} />
          </div>
 
-         <GroupLabel text={t('profile.security').toUpperCase()} />
+         <GroupLabel text={String(t('profile.security_section')).toUpperCase()} />
          <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '10px', marginBottom: '30px', border: '1px solid var(--glass-border)' }}>
             <MenuItem icon={<Lock size={20} color="var(--primary)" />} label={t('profile.security')} onClick={() => setSubPage('security')} />
             <MenuItem icon={<Globe size={20} color="var(--primary)" />} label={t('profile.language')} rightText={lang.toUpperCase()} onClick={() => setSubPage('language_select')} />
@@ -177,7 +177,7 @@ const UserDataScreen = ({ setSubPage, t, kycData, saveKyc, kycLevel }) => {
 
             {/* Level Progress */}
             <div style={{ background: 'var(--bg-card)', padding: '25px', borderRadius: '32px', border: '1px solid var(--glass-border)', textAlign: 'center', marginBottom: '30px' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '900', marginBottom: '10px' }}>{t('profile.kyc_level').toUpperCase()}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '900', marginBottom: '10px' }}>{String(t('profile.kyc_level')).toUpperCase()}</div>
                 <div style={{ fontSize: '2.5rem', fontWeight: '900', color: 'var(--primary)' }}>{kycLevel}</div>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '5px', marginTop: '10px' }}>
                     {[1,2,3].map(i => (
@@ -533,7 +533,7 @@ const SecurityScreen = ({ setSubPage, t, walletData, updateSettings }) => {
                 <h2 style={{ fontSize: '1.1rem', fontWeight: '900', margin: '0 auto', transform: 'translateX(-14px)' }}>{t('profile.security')}</h2>
             </div>
             
-            <GroupLabel text={t('profile.security').toUpperCase()} />
+            <GroupLabel text={String(t('profile.security_section')).toUpperCase()} />
             <div style={{ background: 'var(--bg-card)', borderRadius: '32px', padding: '10px', border: '1px solid var(--glass-border)', marginBottom: '25px' }}>
                  <ToggleItem icon={<Lock size={20} color="var(--primary)" />} label={t('profile.pin_code')} enabled={pinEnabled} onToggle={togglePin} />
                  <ToggleItem icon={<ShieldCheck size={20} color="var(--primary)" />} label={t('profile.biometrics')} enabled={bioEnabled} onToggle={toggleBio} />

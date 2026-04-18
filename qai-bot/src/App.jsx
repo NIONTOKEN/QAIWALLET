@@ -60,15 +60,13 @@ const App = () => {
   const [tokens, setTokens] = useState(() => {
     const saved = localStorage.getItem('active_tokens');
     let list = saved ? JSON.parse(saved) : [...WALLET_CONFIG.TOKENS];
-    // Ensure all default tokens from config are present
-    let changed = false;
+    // ZORUNLU BİRLEŞTİRME: config.js'deki tüm ana paralar (BTC, SOL vb.) listede yoksa ekle
     WALLET_CONFIG.TOKENS.forEach(dt => {
       if (!list.find(p => p.id === dt.id)) {
         list.push({ ...dt, balance: 0, price: dt.price || 0 });
-        changed = true;
       }
     });
-    if (changed) localStorage.setItem('active_tokens', JSON.stringify(list));
+    localStorage.setItem('active_tokens', JSON.stringify(list));
     return list;
   });
   const [stakedBalances, setStakedBalances] = useState([]);
@@ -132,7 +130,7 @@ const App = () => {
   }, [walletData?.settings?.theme]);
 
   const [livePrices, setLivePrices] = useState({
-    ethereum: 0, binancecoin: 0, toncoin: 0,
+    ethereum: 0, binancecoin: 0, toncoin: 0, bitcoin: 0, solana: 0,
     tether: 1, 'usd-coin': 1, taste: 0.000448, 
     arbitrum: 0, 'base-eth': 0, 'matic-network': 0, 'monad-native': 0.028, tron: 0
   });
