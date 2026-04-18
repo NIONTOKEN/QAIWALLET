@@ -8,7 +8,8 @@ import {
 import { WALLET_CONFIG } from '../config';
 import {
   getSwapQuote, executeRealSwap,
-  executeTonSwap, getTonQuote
+  executeTonSwap, getTonQuote,
+  getJupiterQuote, executeJupiterSwap
 } from '../blockchainService';
 import { ethers } from 'ethers';
 import WalletConnectPanel from './WalletConnectPanel';
@@ -220,6 +221,14 @@ const Swap = ({ onBack, livePrices, balances, walletData, tokens, activeToken, t
           // Real TON Quote (STON.fi / DeDust Aggregator)
           quote = await getTonQuote(fromToken.contract || 'ton', toToken.contract || 'ton', amount, fromAddr);
         }
+        else if (fromToken.networkKey === 'SOL' && toToken.networkKey === 'SOL') {
+          // Solana Quote via Jupiter
+          const SOL_MINT = 'So11111111111111111111111111111111111111112';
+          const fromMint = fromToken.contract || SOL_MINT;
+          const toMint = toToken.contract || SOL_MINT;
+          const decimals = fromToken.decimals || 9;
+          quote = await getJupiterQuote(fromMint, toMint, amount, decimals);
+        }
         else {
           const decimals = fromToken.decimals || 18;
           const cleanAmount = parseFloat(amount).toFixed(Math.min(decimals, 8));
@@ -302,6 +311,13 @@ const Swap = ({ onBack, livePrices, balances, walletData, tokens, activeToken, t
       if (fromToken.networkKey === 'TON') {
         setStatus('TON Swap İşleniyor...');
         const sig = await executeTonSwap(walletData.mnemonic, fromToken.contract, toToken.contract, amount, realQuote);
+        setTxHash(sig);
+        setSwapStep('success');
+      }
+      else if (fromToken.networkKey === 'SOL') {
+        setStatus('Jupiter üzerinden Solana swap gönderiliyor...');
+        const solAddr = walletData?.addresses?.SOL || '';
+        const sig = await executeJupiterSwap(walletData.mnemonic, realQuote.raw, solAddr);
         setTxHash(sig);
         setSwapStep('success');
       }
