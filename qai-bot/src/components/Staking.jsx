@@ -11,6 +11,9 @@ const POOLS = [
   { id: 'matic-network',symbol: 'MATIC',name: 'Polygon',     icon: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png',   network: 'EVM', networkKey: 'MATIC', minAmount: 1,    tiers: { 7: 4.2,  14: 4.5,  30: 5.0,  90: 6.0,  180: 7.0  }, provider: 'Polygon Validators',  color: '#8247E5' },
   { id: 'arbitrum',     symbol: 'ARB',  name: 'Arbitrum',    icon: 'https://assets.coingecko.com/coins/images/29587/small/arbitrum.png',                               network: 'EVM', networkKey: 'ARB',   minAmount: 1,    tiers: { 7: 3.5,  14: 3.8,  30: 4.2,  90: 5.0,  180: 6.0  }, provider: 'ARB Staking',         color: '#28A0F0' },
   { id: 'monad-native', symbol: 'MON',  name: 'Monad',       icon: 'https://assets.coingecko.com/coins/images/35137/standard/monad.jpg', network: 'EVM', networkKey: 'MONAD', minAmount: 1, tiers: { 7: 11.5, 14: 12.0, 30: 13.0, 90: 15.0, 180: 18.0 }, provider: 'Monad Foundation', color: '#836EF9' },
+  { id: 'tron',         symbol: 'TRX',  name: 'TRON',        icon: 'https://assets.coingecko.com/coins/images/1094/standard/tron-logo.png', network: 'TRX', networkKey: 'TRX',   minAmount: 100,  tiers: { 7: 4.2,  14: 4.5,  30: 5.0,  90: 6.2,  180: 7.5  }, provider: 'TRON Stake 2.0',      color: '#EF0027' },
+  { id: 'solana',       symbol: 'SOL',  name: 'Solana',      icon: 'https://assets.coingecko.com/coins/images/4128/standard/solana.png',    network: 'SOL', networkKey: 'SOL',   minAmount: 0.1,  tiers: { 7: 6.5,  14: 7.0,  30: 7.5,  90: 8.2,  180: 9.0  }, provider: 'Solana Validators',   color: '#14F195' },
+  { id: 'bitcoin',      symbol: 'BTC',  name: 'Bitcoin',     icon: 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png',     network: 'BTC', networkKey: 'BTC',   minAmount: 0.001,tiers: { 7: 1.5,  14: 1.8,  30: 2.2,  90: 3.0,  180: 4.0  }, provider: 'Babylon Staking',     color: '#F7931A' },
 ];
 
 const DURATIONS = [7, 14, 30, 90, 180];

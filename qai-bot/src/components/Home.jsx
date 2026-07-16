@@ -41,9 +41,16 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
   const [trendingTokens, setTrendingTokens] = useState([]);
   const [globalSearchResults, setGlobalSearchResults] = useState([]);
   const [isGlobalSearching, setIsGlobalSearching] = useState(false);
-  const [marketData, setMarketData] = useState({ greed: 50, btcDom: (t ? t('home.scanning') || 'Piyasa Taranıyor...' : 'Piyasa Taranıyor...'), trend: (t ? t('home.neutral') || 'NÖTR' : 'NÖTR') });
-  const [showTasteBanner, setShowTasteBanner] = useState(() => localStorage.getItem('qai_taste_welcome_seen') !== 'true');
+  const [marketData, setMarketData] = useState({ greed: 50, btcDom: (t ? t('home.scanning') || 'Zincir taranıyor...' : 'Zincir taranıyor...'), trend: (t ? t('home.neutral') || 'NÖTR' : 'NÖTR') });
+
   const now = useClock();
+
+  // Profile'dan gelen "Cüzdanlarım" event'ini dinle
+  useEffect(() => {
+    const handler = () => setShowWalletSwitcher(true);
+    window.addEventListener('qai_open_wallet_switcher', handler);
+    return () => window.removeEventListener('qai_open_wallet_switcher', handler);
+  }, []);
 
   useEffect(() => {
     fetch('https://api.alternative.me/fng/')
@@ -156,7 +163,7 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
             <img src={tgUser?.photo_url || '/logo.png'} style={{ width: '38px', height: '38px', borderRadius: '50%', border: '2px solid var(--primary)' }} alt="av" />
             <div>
               <div style={{ fontSize: '0.92rem', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {tgUser?.first_name || 'Account'} 
+                {walletData?.name || tgUser?.first_name || (t ? t('home.myWallet') || 'Cüzdanım' : 'Cüzdanım')} 
               </div>
               <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: '600' }}>{dateStr} · {timeStr}</div>
             </div>
@@ -164,11 +171,11 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
           <div style={{ display: 'flex', gap: '8px' }}>
              <motion.div 
                 whileTap={{ scale: 0.9 }} 
-                onClick={onAddWallet}
+                onClick={() => setShowWalletSwitcher(true)}
                 style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(124,58,237,0.1)', padding: '5px 10px', borderRadius: '10px', border: '1px solid rgba(124,58,237,0.3)', cursor: 'pointer' }}
              >
                <Plus size={14} color="var(--primary)" />
-               <span style={{ fontSize: '0.65rem', fontWeight: '900', color: 'var(--primary)' }}>{t ? t('home.addWallet') || '+ ADD WALLET' : '+ ADD WALLET'}</span>
+               <span style={{ fontSize: '0.65rem', fontWeight: '900', color: 'var(--primary)' }}>{t ? t('home.addWallet') || '+ Cüzdan Ekle' : '+ Cüzdan Ekle'}</span>
             </motion.div>
             <IconBtn onClick={() => setSelectedToken({ id: 'all_networks', symbol: t ? t('home.allNetworks') || 'All Networks' : 'All Networks', name: t ? t('home.walletAddresses') || 'Wallet Addresses' : 'Wallet Addresses', networkKey: 'ALL', isNetworkList: true })}><Layers size={16} /></IconBtn>
             <IconBtn onClick={onRefresh} spin={isRefreshing}><RefreshCcw size={16} /></IconBtn>
@@ -203,53 +210,31 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
           </div>
         </div>
 
-        {/* CMC Market Overview Widget */}
+        {/* Piyasa Özeti Widget */}
         <div style={{ background: 'var(--bg-card)', borderRadius: '18px', padding: '12px 16px', marginBottom: '14px', border: '1px solid var(--glass-border-bright)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>MARKET SENTIMENT</span>
-                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: marketData.greed > 50 ? '#22c55e' : '#ef4444', display: 'flex', alignItems: 'center', gap: '4px' }}><ArrowUpDown size={12} /> {marketData.greedText} ({marketData.greed})</span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>{t ? t('home.marketSentiment') : 'MARKET SENTIMENT'}</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: marketData.greed > 50 ? '#22c55e' : '#ef4444', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <ArrowUpDown size={12} />
+                  {t ? t(`home.greed_${marketData.greedText || 'neutral'}`) || marketData.greedText : marketData.greedText} ({marketData.greed})
+                </span>
             </div>
             <div style={{ width: '1px', background: 'var(--glass-border)', height: '24px' }}></div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>BTC DOM (BTCD)</span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>{t ? t('home.btcDom') : 'BTC DOM (BTCD)'}</span>
                 <span style={{ fontSize: '0.9rem', fontWeight: '900', color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '4px' }}>{marketData.btcDom}</span>
             </div>
             <div style={{ width: '1px', background: 'var(--glass-border)', height: '24px' }}></div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-end' }}>
-                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>TREND</span>
-                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: marketData.greed > 55 ? '#10b981' : marketData.greed < 45 ? '#ef4444' : '#f59e0b', display: 'flex', alignItems: 'center', gap: '4px' }}>{marketData.greed > 55 ? (t ? t('home.bull') : 'BULL') : marketData.greed < 45 ? (t ? t('home.bear') : 'BEAR') : (t ? t('home.neutral') : 'NEUTRAL')} <div style={{width: 6, height: 6, borderRadius: '50%', background: marketData.greed > 55 ? '#10b981' : marketData.greed < 45 ? '#ef4444' : '#f59e0b', boxShadow: `0 0 5px ${marketData.greed > 55 ? '#10b981' : '#ef4444'}`}}></div></span>
+                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontWeight: 'bold' }}>{t ? t('home.trend') : 'TREND'}</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: '900', color: marketData.greed > 55 ? '#10b981' : marketData.greed < 45 ? '#ef4444' : '#f59e0b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  {marketData.greed > 55 ? (t ? t('home.bull') : 'BULL') : marketData.greed < 45 ? (t ? t('home.bear') : 'BEAR') : (t ? t('home.neutral') : 'NEUTRAL')}
+                  <div style={{width: 6, height: 6, borderRadius: '50%', background: marketData.greed > 55 ? '#10b981' : marketData.greed < 45 ? '#ef4444' : '#f59e0b', boxShadow: `0 0 5px ${marketData.greed > 55 ? '#10b981' : '#ef4444'}`}}></div>
+                </span>
             </div>
         </div>
 
-        {/* 🎁 NEW WALLET TASTE GIFT BANNER */}
-        <AnimatePresence>
-          {showTasteBanner && (
-            <motion.div
-              initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-12 }}
-              style={{ marginBottom:'14px', borderRadius:'18px', overflow:'hidden', position:'relative', border:'1px solid rgba(0,152,234,0.4)' }}>
-              {/* Glow background */}
-              <div style={{ position:'absolute', inset:0, background:'linear-gradient(135deg,rgba(0,152,234,0.18),rgba(124,58,237,0.12))', pointerEvents:'none' }}/>
-              <div style={{ padding:'14px 16px', display:'flex', alignItems:'center', gap:'12px' }}>
-                <motion.div
-                  animate={{ rotate:[0,10,-10,0], scale:[1,1.1,1] }}
-                  transition={{ repeat:Infinity, duration:2.4 }}
-                  style={{ fontSize:'2rem', flexShrink:0 }}>🎁</motion.div>
-                <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontWeight:'900', fontSize:'0.9rem', color:'#fff', marginBottom:'2px' }}>Yeni Cüzdan = 50 TASTE HEDİYE!</div>
-                  <div style={{ fontSize:'0.68rem', color:'rgba(255,255,255,0.6)', lineHeight:1.4 }}>QAI cüzdanını ilk kez açtın mu? Telegram kanalımıza katıl ve 50 TASTE ödülünü al!</div>
-                </div>
-                <button onClick={() => { localStorage.setItem('qai_taste_welcome_seen','true'); setShowTasteBanner(false); }}
-                  style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'8px', color:'rgba(255,255,255,0.4)', cursor:'pointer', padding:'5px 8px', fontSize:'0.7rem', flexShrink:0, fontWeight:'700' }}>✕</button>
-              </div>
-              <a href="https://t.me/QAI_WALLET" target="_blank" rel="noreferrer"
-                onClick={() => { localStorage.setItem('qai_taste_welcome_seen','true'); setShowTasteBanner(false); }}
-                style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', padding:'12px', background:'rgba(0,152,234,0.25)', borderTop:'1px solid rgba(0,152,234,0.25)', textDecoration:'none', color:'#38bdf8', fontWeight:'900', fontSize:'0.82rem' }}>
-                📩 @QAI_WALLET – 50 TASTE Talep Et
-                <motion.span animate={{ x:[0,4,0] }} transition={{ repeat:Infinity, duration:1.2 }}>→</motion.span>
-              </a>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
 
         <div style={{ display: 'flex', gap: '4px', background: 'var(--bg-card)', borderRadius: '13px', padding: '3px', marginBottom: '12px', border: '1px solid var(--glass-border)' }}>
           {[{ id: 'assets', label: t ? t('home.assets') || 'Assets' : 'Assets' }, { id: 'trending', label: t ? t('home.trendingTab') || '🔥 Trend' : '🔥 Trend' }].map(tab => (
@@ -500,7 +485,7 @@ const WalletSwitcherModal = ({ wallets, activeWallet, onSwitch, onClose, onAddWa
                 W{i+1}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>Account #{i+1}</div>
+                <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>{w.name || `${t ? t('home.accountIdx') || 'Hesap' : 'Hesap'} #${i+1}`}</div>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{w.addresses.TON.slice(0, 10)}...{w.addresses.TON.slice(-10)}</div>
               </div>
               {isActive && <Check size={20} color="#6366f1" />}
@@ -630,8 +615,8 @@ const TokenDetail = ({ token, onBack, setTab, setActiveToken, setReceiveNet, wal
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
           <span style={{ fontSize: '0.72rem', fontWeight: '700', color: 'var(--text-muted)' }}>{t ? t('home.priceChart') || 'PRICE CHART' : 'PRICE CHART'}</span>
           <div style={{ display: 'flex', gap: '4px' }}>
-            {['1', '7', '30', '90'].map(p => (
-              <button key={p} onClick={() => setChartPeriod(p)} style={{ padding: '3px 8px', borderRadius: '7px', border: 'none', fontSize: '0.65rem', fontWeight: '700', cursor: 'pointer', background: chartPeriod === p ? 'var(--primary)' : 'rgba(255,255,255,0.05)', color: chartPeriod === p ? '#fff' : 'var(--text-muted)' }}>{p}{t ? t('staking.days') || 'D' : 'D'}</button>
+            {[{ p: '1', label: '1G' }, { p: '7', label: '7G' }, { p: '30', label: '30G' }, { p: '90', label: '90G' }].map(({ p, label }) => (
+              <button key={p} onClick={() => setChartPeriod(p)} style={{ padding: '3px 8px', borderRadius: '7px', border: 'none', fontSize: '0.65rem', fontWeight: '700', cursor: 'pointer', background: chartPeriod === p ? 'var(--primary)' : 'rgba(255,255,255,0.05)', color: chartPeriod === p ? '#fff' : 'var(--text-muted)' }}>{label}</button>
             ))}
           </div>
         </div>
@@ -657,9 +642,13 @@ const TokenDetail = ({ token, onBack, setTab, setActiveToken, setReceiveNet, wal
         )}
       </div>
 
-      {/* Actions */}
+      {/* Aksiyon Butonları */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '8px', margin: '0 18px 16px' }}>
-        {[{ icon: <SquareArrowUpRight size={20} />, label: t ? t('home.sendAction') || 'Gönder' : 'Gönder', color: 'var(--primary)', action: () => { setActiveToken(token); setTab('send'); } }, { icon: <ArrowDownToLine size={20} />, label: t ? t('home.receiveAction') || 'Al' : 'Al', color: 'rgba(255,255,255,0.05)', action: () => { setReceiveNet(token.networkKey); setTab('receive'); } }, { icon: <ArrowUpDown size={20} />, label: 'Swap', color: 'rgba(255,255,255,0.05)', action: () => { setActiveToken(token); setTab('swap'); } }].map(({ icon, label, color, action }) => (
+        {[
+          { icon: <SquareArrowUpRight size={20} />, label: t ? t('home.sendAction') || 'GÖNDER' : 'GÖNDER', color: 'var(--primary)', action: () => { setActiveToken(token); setTab('send'); } },
+          { icon: <ArrowDownToLine size={20} />, label: t ? t('home.receiveAction') || 'AL' : 'AL', color: 'rgba(255,255,255,0.05)', action: () => { setReceiveNet(token.networkKey); setTab('receive'); } },
+          { icon: <ArrowUpDown size={20} />, label: 'Swap', color: 'rgba(255,255,255,0.05)', action: () => { setActiveToken(token); setTab('swap'); } }
+        ].map(({ icon, label, color, action }) => (
           <motion.div key={label} whileTap={{ scale: 0.95 }} onClick={action} style={{ background: color, borderRadius: '16px', padding: '14px', textAlign: 'center', cursor: 'pointer', border: '1px solid var(--glass-border)' }}>
             <div style={{ marginBottom: '5px', display: 'flex', justifyContent: 'center' }}>{icon}</div>
             <div style={{ fontSize: '0.72rem', fontWeight: '700' }}>{label}</div>

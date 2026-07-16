@@ -108,7 +108,8 @@ const scoreToken = (token) => {
 };
 
 // ─── MAIN COMPONENT ──────────────────────────────────────────────────────────
-const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
+const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken, t: tProp }) => {
+  const t = tProp || ((key) => key);
   const [filter, setFilter] = useState('new');
   const [chain, setChain] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -187,8 +188,8 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
     return () => clearTimeout(t);
   }, [searchQuery, filter]);
 
-  const chains = ['all', 'ETH', 'BSC', 'TON', 'ARB', 'BASE'];
-  const chainColors = { ETH: '#627EEA', BSC: '#F3BA2F', TON: '#0098EA', ARB: '#28A0F0', BASE: '#0052FF' };
+  const chains = ['all', 'ETH', 'BSC', 'TON', 'ARB', 'BASE', 'SOL', 'TRX', 'BTC'];
+  const chainColors = { ETH: '#627EEA', BSC: '#F3BA2F', TON: '#0098EA', ARB: '#28A0F0', BASE: '#0052FF', SOL: '#14F195', TRX: '#EF0027', BTC: '#F7931A' };
 
   return (
     <motion.div initial={{ x: 300 }} animate={{ x: 0 }} style={{ minHeight: '100vh', background: 'var(--bg-main)', paddingBottom: '120px' }}>
@@ -304,12 +305,10 @@ const DiscoveryHub = ({ onBack, setTab, setActiveToken, addNewToken }) => {
         )}
 
         {/* Stats */}
-        <div style={{ background: 'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(167,139,250,0.05))', borderRadius: '18px', padding: '14px 16px', border: '1px solid rgba(124,58,237,0.2)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            </div>
-            <div>
-              <div style={{ fontWeight: '900', fontSize: '0.82rem' }}>{tokens.length} {t('discovery.found')}</div>
-              <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>DexScreener + GeckoTerminal + CoinGecko</div>
-            </div>
+        <div style={{ background: 'linear-gradient(135deg,rgba(124,58,237,0.1),rgba(167,139,250,0.05))', borderRadius: '18px', padding: '14px 16px', border: '1px solid rgba(124,58,237,0.2)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontWeight: '900', fontSize: '0.82rem' }}>{tokens.length} {t('discovery.found')}</div>
+            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>DexScreener + GeckoTerminal + CoinGecko</div>
           </div>
           <button onClick={() => setTab('listing')}
             style={{ background: 'var(--primary)', color: '#fff', border: 'none', padding: '7px 13px', borderRadius: '11px', fontWeight: '900', fontSize: '0.7rem', cursor: 'pointer' }}>

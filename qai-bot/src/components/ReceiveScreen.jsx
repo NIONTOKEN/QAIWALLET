@@ -73,8 +73,15 @@ const ReceiveScreen = ({ onBack, walletData, initialNetwork, t }) => {
       <div style={{ background: 'var(--bg-card)', borderRadius: '20px', padding: '18px', border: '1px solid var(--glass-border-bright)', marginBottom: '16px' }}>
         <div style={{ fontSize: '0.62rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '8px', textAlign: 'center' }}>{net.name.toUpperCase()} {t ? t('receive.your_address') : 'ADDRESS'}</div>
         <div style={{ fontSize: '0.78rem', wordBreak: 'break-all', fontWeight: '600', textAlign: 'center', color: '#fff', lineHeight: 1.5 }}>{address}</div>
-
-
+        
+        {selectedNet === 'BTC' && (
+          <div style={{ marginTop: '12px', padding: '10px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '12px', border: '1px solid rgba(245, 158, 11, 0.2)', fontSize: '0.68rem', color: '#fbbf24', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '700' }}>
+              <Info size={14} /> Native SegWit (bc1q)
+            </div>
+            <span>{t ? t('receive.btc_native_segwit_note') || 'Bu adres Native SegWit formatındadır. Borsa üzerinden gönderim yaparken işlem ağının "BTC" (Native SegWit / p2wpkh) olarak seçildiğinden emin olun.' : 'This is a Native Segwit (bc1q) address. Please send only via Native Segwit network.'}</span>
+          </div>
+        )}
       </div>
 
       {/* Buttons */}

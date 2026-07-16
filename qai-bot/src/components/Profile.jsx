@@ -96,7 +96,7 @@ const Profile = ({ setTab, setHasWallet, setLang, lang, walletData, updateSettin
 
          <GroupLabel text={String(t('profile.privileges')).toUpperCase()} />
          <div style={{ background: 'var(--bg-card)', borderRadius: '28px', padding: '10px', marginBottom: '30px', border: '1px solid var(--glass-border)' }}>
-            <MenuItem icon={<CreditCard size={20} color="var(--primary)" />} label={t('profile.my_wallets')} onClick={() => setTab('home_switcher')} />
+            <MenuItem icon={<CreditCard size={20} color="var(--primary)" />} label={t('profile.my_wallets')} onClick={() => { setTab('home'); setTimeout(() => window.dispatchEvent(new CustomEvent('qai_open_wallet_switcher')), 200); }} />
             <MenuItem icon={<Users size={20} color="var(--primary)" />} label={t('profile.referral_title')} onClick={() => setSubPage('referral')} />
             <MenuItem icon={<Handshake size={20} color="var(--primary)" />} label={t('profile.partners')} onClick={() => setSubPage('partners')} border={false} />
          </div>

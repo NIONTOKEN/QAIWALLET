@@ -12,12 +12,16 @@ export const WALLET_CONFIG = {
     BASE:  "0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0",
     MONAD: "0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0",
     opBNB: "0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0",
-    TRX:   "TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE",  // TRON kasa adresi — değiştir
+    TRX:   "TEr86jLeJtG8oXNXkhFwZ1uU4qD9A9MHpK",
+    SOL:   "AemsXPR9MvDcWsZfqgVoy5wivBAwnq9YRUyuFLbjiF4G",
+    BTC:   "bc1qwm4pgzn2nmuxs60zwclfhakrqheh5ufrr53gh0",
     EVM:   "0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0"
   },
 
   // ADMIN / SAHİP ADRES LİSTESİ (SADECE BU ADRESLER ADMIN PANELİNİ GÖREBİLİR)
   ADMIN_ADDRESSES: [
+    "UQA5Bzh4JyfIoQbd9vgGFowhEhCKIvSpG4m9F8UNY8L4_nBJ",  // TON (Slot Kasa) - Patron
+    "UQBCQobFkbwmX4fb6SRzjd8C1MOiNZzv0lqoS2sHiybCJiVI",  // TON (Ana Kasa) - Patron
     "UQBi3h7ScwiHGHUdUXJBVMm6Rv2JC4e09kcm6ltQuuZU78C5",  // TON (Non-Bounceable) - Patron
     "EQBi3h7ScwiHGHUdUXJBVMm6Rv2JC4e09kcm6ltQuuZU7518",  // TON (Bounceable) - Patron
     "0x9b05D4fcbC47C0574a711E080Bf2478B623552A4"          // EVM (ETH/BNB/ARB/BASE/MATIC/MONAD) - Patron
@@ -52,7 +56,7 @@ export const WALLET_CONFIG = {
     { id: 'binancecoin',   symbol: 'BNB',  name: 'BNB',        network: 'BEP20', networkKey: 'BNB',   icon: 'https://assets.coingecko.com/coins/images/825/standard/bnb-icon2_2x.png',     balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true,  chainId: 56,     decimals: 18 },
     { id: 'opbnb',         symbol: 'BNB',  name: 'opBNB',      network: 'opBNB', networkKey: 'opBNB', icon: 'https://assets.coingecko.com/coins/images/825/standard/bnb-icon2_2x.png',     balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true,  chainId: 204,    decimals: 18 },
     { id: 'toncoin',       symbol: 'TON',  name: 'Toncoin',    network: 'TON',   networkKey: 'TON',   icon: 'https://assets.coingecko.com/coins/images/17980/standard/ton_symbol.png',     balance: 0, price: 0, contract: 'native', isNative: true, decimals: 9 },
-    { id: 'tron',          symbol: 'TRX',  name: 'TRON',       network: 'TRC20', networkKey: 'TRX',   icon: 'https://assets.coingecko.com/coins/images/1094/standard/tron-logo.png',       balance: 0, price: 0, contract: 'native', isNative: true,  chainId: 'trx',  decimals: 6,  noGecko: false },
+    { id: 'tron',          symbol: 'TRX',  name: 'TRON',       network: 'TRON',  networkKey: 'TRX',   icon: 'https://assets.coingecko.com/coins/images/1094/standard/tron-logo.png',       balance: 0, price: 0, contract: 'native', isNative: true,  chainId: 'trx',  decimals: 6,  noGecko: false },
     { id: 'arbitrum',      symbol: 'ARB',  name: 'Arbitrum',   network: 'ARB',   networkKey: 'ARB',   icon: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/arbitrum/info/logo.png', balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true, chainId: 42161, decimals: 18 },
     { id: 'trust-wallet-token', symbol: 'TWT', name: 'Trust Wallet', network: 'BEP20', networkKey: 'BNB', icon: 'https://assets.coingecko.com/coins/images/11085/standard/Trust.png', contract: '0x4b0f1812e5df2a097964b18d56252990023b7c77', isNative: false, decimals: 18 },
     { id: 'base-eth',      symbol: 'ETH',  name: 'Base ETH',   network: 'BASE',  networkKey: 'BASE',  icon: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/base/info/logo.png',    balance: 0, price: 0, contract: '0x0000000000000000000000000000000000000000', isNative: true, chainId: 8453,  decimals: 18 },
@@ -63,6 +67,8 @@ export const WALLET_CONFIG = {
     { id: 'solana',        symbol: 'SOL',  name: 'Solana',     network: 'SOL',   networkKey: 'SOL',   icon: 'https://assets.coingecko.com/coins/images/4128/standard/solana.png', balance: 0, price: 0, contract: 'native', isNative: true, chainId: 'solana',  decimals: 9 },
     { id: 'tether',        symbol: 'USDT', name: 'Tether',     network: 'ERC20', networkKey: 'ETH',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: '0xdac17f958d2ee523a2206206994597c13d831ec7', isNative: false, chainId: 1, decimals: 6 },
     { id: 'tether-ton',    symbol: 'USDT', name: 'Tether',     network: 'TON',   networkKey: 'TON',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: 'EQCxE6mUtQWqXn3EBU7ndS4fNpkRtd9p91uS889S3o-2A1a8', isNative: false, chainId: 'ton', decimals: 6 },
+    { id: 'tether-trx',    symbol: 'USDT', name: 'Tether',     network: 'TRC20', networkKey: 'TRX',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', isNative: false, isTRC20: true, chainId: 'trx', decimals: 6 },
+    { id: 'tether-sol',    symbol: 'USDT', name: 'Tether',     network: 'SPL',   networkKey: 'SOL',   icon: 'https://assets.coingecko.com/coins/images/325/standard/tether.png', balance: 0, price: 1, contract: 'Es9vMFrzaDCSTMdAhcBufKsAOVEPHMzhD7iaWvH5cj8', isNative: false, isSPL: true, chainId: 'solana', decimals: 6 },
     { id: 'usd-coin',      symbol: 'USDC', name: 'USDC',       network: 'ERC20', networkKey: 'ETH',   icon: 'https://assets.coingecko.com/coins/images/6319/standard/USD_Coin_icon.png', balance: 0, price: 1, contract: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', isNative: false, chainId: 1, decimals: 6 }
   ],
 
@@ -127,7 +133,9 @@ export const WALLET_CONFIG = {
     MATIC: '0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0',
     ARB:   '0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0',
     MONAD: '0xe46b7af3f5ece1a0eb596b774f6a2c26d25d69a0',
-    TRX:   'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE',  // TRON kasa — değiştir
+    TRX:   'TEr86jLeJtG8oXNXkhFwZ1uU4qD9A9MHpK',
+    SOL:   'AemsXPR9MvDcWsZfqgVoy5wivBAwnq9YRUyuFLbjiF4G',
+    BTC:   'bc1qwm4pgzn2nmuxs60zwclfhakrqheh5ufrr53gh0',
   },
   SERVICE_FEE: 0.015, // %1.5 staking servis ücreti
 

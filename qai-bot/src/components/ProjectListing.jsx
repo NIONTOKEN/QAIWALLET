@@ -199,7 +199,23 @@ const ProjectListing = ({ onBack, t }) => {
                             <InputGroup label="Logo URL (IPFS veya HTTP)" value={formData.logo} onChange={v => setFormData({...formData, logo: v})} placeholder="https://..." />
                             
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                <InputGroup label="Ağ (Network)" value={formData.chain} onChange={v => setFormData({...formData, chain: v})} placeholder="TON / ETH / BNB" />
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--text-muted)', marginBottom: '8px', marginLeft: '5px' }}>AĞ (NETWORK)</label>
+                                    <select 
+                                        value={formData.chain} onChange={(e) => setFormData({...formData, chain: e.target.value})}
+                                        style={{ width: '100%', background: 'var(--bg-card)', border: '1px solid var(--glass-border)', borderRadius: '15px', padding: '15px', color: '#fff', fontSize: '0.85rem', outline: 'none' }}
+                                    >
+                                        <option value="TON">TON</option>
+                                        <option value="ETH">Ethereum</option>
+                                        <option value="BNB">BNB Chain</option>
+                                        <option value="SOL">Solana</option>
+                                        <option value="TRX">TRON</option>
+                                        <option value="ARB">Arbitrum</option>
+                                        <option value="BASE">Base</option>
+                                        <option value="MATIC">Polygon</option>
+                                        <option value="BTC">Bitcoin</option>
+                                    </select>
+                                </div>
                                 <InputGroup label="Ondalık (Decimals)" value={formData.decimals} onChange={v => setFormData({...formData, decimals: v})} placeholder="9" />
                             </div>
 

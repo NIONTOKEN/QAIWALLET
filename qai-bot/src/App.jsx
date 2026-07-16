@@ -193,39 +193,8 @@ const App = () => {
   };
 
 
-  // Bakiyeleri Takip Et — Giriş/Çıkış Bildirimi
+  // Bakiye referansını sadece takip amaçlı güncelle (bildirim YOK)
   useEffect(() => {
-    if (walletData?.settings?.notifEnabled === false) return;
-    if (Object.keys(prevBalancesRef.current).length === 0) {
-      prevBalancesRef.current = { ...balances };
-      return;
-    }
-
-    Object.keys(balances).forEach(id => {
-      const oldVal = prevBalancesRef.current[id] || 0;
-      const newVal = balances[id] || 0;
-      const diff = newVal - oldVal;
-      if (Math.abs(diff) < 0.000001) return; // çok küçük farkları yoksay
-
-      const token = tokens.find(t => t.id === id);
-      const sym = token?.symbol || id.toUpperCase();
-
-      if (diff > 0) {
-        playTrink();
-        sendNotification(
-          '💰 Coin Received!',
-          `+${diff.toFixed(6)} ${sym} arrived in your wallet.`,
-          'success'
-        );
-      } else {
-        sendNotification(
-          '📤 Coin Sent',
-          `${Math.abs(diff).toFixed(6)} ${sym} left your wallet.`,
-          'warning'
-        );
-      }
-    });
-
     prevBalancesRef.current = { ...balances };
   }, [balances]);
 
@@ -615,7 +584,6 @@ const App = () => {
                     style={{ minHeight: '100vh' }}
                 >
                     {tab === 'home'    && <Home allWallets={allWallets} switchWallet={switchWallet} tokens={tokens} addNewToken={addNewToken} removeToken={removeToken} livePrices={livePrices} priceChanges={priceChanges} balances={balances} stakedBalances={stakedBalances} setTab={setTab} setActiveToken={setActiveToken} setReceiveNet={setReceiveNet} walletData={walletData} tgUser={tgUser} t={t} hideBalance={hideBalance} setHideBalance={setHideBalance} onRefresh={onRefresh} isRefreshing={isRefreshing} onAddWallet={() => setIsAddingWallet(true)} onAccountSwitch={onAccountSwitch} />}
-                    {tab === 'home_switcher' && <Home allWallets={allWallets} switchWallet={switchWallet} tokens={tokens} addNewToken={addNewToken} removeToken={removeToken} livePrices={livePrices} priceChanges={priceChanges} balances={balances} stakedBalances={stakedBalances} setTab={setTab} setActiveToken={setActiveToken} setReceiveNet={setReceiveNet} walletData={walletData} tgUser={tgUser} t={t} hideBalance={hideBalance} setHideBalance={setHideBalance} onRefresh={onRefresh} isRefreshing={isRefreshing} onAddWallet={() => setIsAddingWallet(true)} onAccountSwitch={onAccountSwitch} initialShowSwitcher={true} />}
                     {tab === 'send'    && <SendScreen    token={activeToken || tokens[0]} onBack={() => setTab('home')} balances={balances} setBalances={setBalances} walletData={walletData} livePrices={livePrices} t={t} />}
                     {tab === 'receive' && <ReceiveScreen initialNetwork={receiveNet} onBack={() => setTab('home')} walletData={walletData} t={t} />}
                     {tab === 'swap'    && <Swap tokens={tokens} activeToken={activeToken} onBack={() => setTab('home')} livePrices={livePrices} balances={balances} setBalances={setBalances} walletData={walletData} t={t} />}
@@ -623,7 +591,7 @@ const App = () => {
                     {tab === 'profile' && <Profile  setTab={setTab} setHasWallet={setHasWallet} setLang={setLang} lang={lang} walletData={walletData} updateSettings={updateWalletSettings} tgUser={tgUser} t={t} />}
                     {tab === 'history' && <History  walletData={walletData} t={t} />}
                     {tab === 'staking' && <Staking  setTab={setTab} balances={balances} setBalances={setBalances} stakedBalances={stakedBalances} setStakedBalances={setStakedBalances} walletData={walletData} livePrices={livePrices} t={t} />}                    {tab === 'menu'    && <Menu     setTab={setTab} setActiveToken={setActiveToken} t={t} walletData={walletData} />}
-                    {tab === 'qai'     && <QAIAssistant balances={balances} livePrices={livePrices} t={t} />}
+                    {tab === 'qai'     && <QAIAssistant balances={balances} livePrices={livePrices} tokens={tokens} t={t} />}
                     {tab === 'listing' && <ListingScreen onBack={() => setTab('menu')} walletData={walletData} livePrices={livePrices} balances={balances} t={t} />}
                     {tab === 'games'   && <GamesHub onBack={() => setTab('menu')} walletData={walletData} livePrices={livePrices} balances={balances} tokens={tokens} t={t} />}
                     {(tab === 'discovery' || tab === 'discovery_trend') && <DiscoveryHub onBack={() => setTab('menu')} setTab={setTab} setActiveToken={setActiveToken} addNewToken={addNewToken} t={t} />}

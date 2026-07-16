@@ -1,0 +1,6 @@
+{
+  "appId": "com.qai.wallet",
+  "appName": "QAI Wallet",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

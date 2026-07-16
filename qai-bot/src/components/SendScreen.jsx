@@ -193,8 +193,15 @@ const SendScreen = ({ token: initialToken, onBack, balances, walletData, t }) =>
             </div>
           </div>
           <input type="text" value={recipient} onChange={e => setRecipient(e.target.value.trim())}
-            placeholder={token.networkKey === 'TON' ? 'UQ... veya EQ...' : '0x...'}
+            placeholder={token.networkKey === 'TON' ? 'UQ... veya EQ...' : token.networkKey === 'BTC' ? 'bc1q...' : '0x...'}
             style={{ width: '100%', background: 'transparent', border: 'none', color: '#fff', fontSize: '0.88rem', fontWeight: '600', outline: 'none' }} />
+          
+          {token.networkKey === 'BTC' && (
+             <div style={{ marginTop: '10px', fontSize: '0.65rem', color: '#fbbf24', display: 'flex', alignItems: 'flex-start', gap: '6px', background: 'rgba(245, 158, 11, 0.05)', padding: '8px', borderRadius: '10px' }}>
+               <Info size={14} style={{ flexShrink: 0, marginTop: '2px' }} /> 
+               <span><b>Native SegWit Desteği:</b> Şu anki altyapıda sorunsuz transfer için lütfen sadece <b>Native SegWit (bc1q...)</b> formatındaki adreslere gönderim yapın.</span>
+             </div>
+          )}
         </div>
 
         {/* TON Memo */}

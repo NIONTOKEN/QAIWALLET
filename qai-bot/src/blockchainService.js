@@ -380,9 +380,16 @@ export const sendTonJetton = async (mnemonic, toAddress, amount, jettonMaster, d
     .storeAddress(destination).storeAddress(wallet.address)
     .storeBit(0).storeCoins(toNano('0.02')).storeBit(0).endCell();
   const messages = [
-    internal({ to: userJettonWallet, value: toNano('0.07'), bounce: true, body: jettonBody }),
-    ...(feeReceiver && feeAmount ? [internal({ to: feeReceiver, value: toNano(feeAmount.toString()), bounce: false, body: tonComment('QAI Service Fee') })] : [])
+    internal({ to: userJettonWallet, value: toNano('0.06'), bounce: true, body: jettonBody })
   ];
+  if (feeReceiver && feeAmount && parseFloat(feeAmount) > 0) {
+    const feeJettonAmount = BigInt(Math.floor(parseFloat(feeAmount) * Math.pow(10, decimals)));
+    const feeJettonBody = beginCell()
+      .storeUint(0xf8a7ea5, 32).storeUint(0, 64).storeCoins(feeJettonAmount)
+      .storeAddress(Address.parse(feeReceiver)).storeAddress(wallet.address)
+      .storeBit(0).storeCoins(toNano('0.02')).storeBit(0).endCell();
+    messages.push(internal({ to: userJettonWallet, value: toNano('0.06'), bounce: true, body: feeJettonBody }));
+  }
   const transfer = wallet.createTransfer({ seqno, secretKey: keyPair.secretKey, messages });
   const extMsg = { info: { type: 'external-in', dest: wallet.address, importFee: 0n }, body: transfer };
   if (seqno === 0) extMsg.init = wallet.init;

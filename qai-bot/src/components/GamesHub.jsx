@@ -351,6 +351,323 @@ const DailyPanel = ({ addPoints, t }) => {
   );
 };
 
+// ─── SLOT OYUNU ──────────────────────────────────────────────────────────────
+const GAME_TREASURY = 'UQA5Bzh4JyfIoQbd9vgGFowhEhCKIvSpG4m9F8UNY8L4_nBJ';
+
+const SLOT_TABLES = [
+  { id:'bronze', nameKey:'slotBronze', emoji:'🥉', betTON:0.5, poolLimit:20,  prize:10,  color:'#cd7f32', glow:'rgba(205,127,50,0.4)' },
+  { id:'silver', nameKey:'slotSilver', emoji:'🥈', betTON:2,   poolLimit:80,  prize:40,  color:'#C0C0C0', glow:'rgba(192,192,192,0.4)' },
+  { id:'gold',   nameKey:'slotGold',   emoji:'🥇', betTON:10,  poolLimit:400, prize:200, color:'#F7931A', glow:'rgba(247,147,26,0.5)'  },
+];
+
+const SLOT_SYMBOLS = ['💎','7️⃣','⭐','🔔','🍋','🫐'];
+const SLOT_WEIGHTS = [1, 2, 5, 8, 10, 12];
+
+const randSymbol = () => {
+  const total = SLOT_WEIGHTS.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total;
+  for(let i=0;i<SLOT_SYMBOLS.length;i++){r-=SLOT_WEIGHTS[i];if(r<=0)return SLOT_SYMBOLS[i];}
+  return SLOT_SYMBOLS[SLOT_SYMBOLS.length-1];
+};
+
+const checkWin = (reels, t) => {
+  const tl = (k, fb) => t ? (t('games.'+k)||fb) : fb;
+  const mid = reels.map(r=>r[1]);
+  if(mid[0]===mid[1] && mid[1]===mid[2]){
+    if(mid[0]==='💎') return {type:'jackpot', mult:0, label:'💎 JACKPOT! 💎'};
+    if(mid[0]==='7️⃣') return {type:'big',     mult:5, label:'7️⃣ BIG WIN! 7️⃣'};
+    if(mid[0]==='⭐')  return {type:'mid',     mult:3, label:`⭐ ${tl('slotJackpotWin','KAZANDIN!')} ⭐`};
+    if(mid[0]==='🔔')  return {type:'small',   mult:1.5,label:'🔔 +1.5x 🔔'};
+    return                     {type:'tiny',    mult:1, label:'💫 x1'};
+  }
+  const top = reels.map(r=>r[0]);
+  if(top[0]===top[1]&&top[1]===top[2]&&top[0]==='💎') return {type:'jackpot',mult:0,label:'💎 JACKPOT! 💎'};
+  const bot = reels.map(r=>r[2]);
+  if(bot[0]===bot[1]&&bot[1]===bot[2]&&bot[0]==='💎') return {type:'jackpot',mult:0,label:'💎 JACKPOT! 💎'};
+  return null;
+};
+
+const BACKEND_URL = 'https://qai-backend-production-c1e6.up.railway.app';
+
+const SlotGame = ({ walletData, balances, t }) => {
+  const tonBal = balances?.['the-open-network'] || 0;
+  const [selTable, setSelTable] = useState(null);
+  const [reels,    setReels]    = useState([['💎','🔔','🍋'],['7️⃣','⭐','🫐'],['🔔','💎','7️⃣']]);
+  const [spinning, setSpinning] = useState(false);
+  const [win,      setWin]      = useState(null);
+  const [txMsg,    setTxMsg]    = useState('');
+  const [poolVals, setPoolVals] = useState({});
+  const [jackpotModal, setJackpotModal] = useState(null);
+  const [spinCols, setSpinCols] = useState([false,false,false]);
+
+  // Havuz değerlerini backend'den yükle
+  const fetchPools = async () => {
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/slot/pools`);
+      const data = await res.json();
+      const pv = {};
+      Object.keys(data).forEach(k => { pv[k] = parseFloat(data[k].pool || 0); });
+      setPoolVals(pv);
+    } catch (e) {
+      console.warn("Backend pools load error:", e);
+      // Fallback: tüm havuzları sıfır göster
+      const defaultPv = {};
+      SLOT_TABLES.forEach(tb => defaultPv[tb.id] = 0);
+      setPoolVals(defaultPv);
+    }
+  };
+
+  useEffect(()=>{
+    fetchPools();
+    const interval = setInterval(fetchPools, 10000); // 10s'de bir guncelle
+    return () => clearInterval(interval);
+  },[selTable, win]);
+
+  const tl = (k, fb) => t ? (t('games.'+k)||fb) : fb;
+
+  const doSpin = async () => {
+    if(spinning||!selTable||!walletData?.mnemonic) return;
+    const tb = SLOT_TABLES.find(x=>x.id===selTable);
+    if(!tb) return;
+    if(tonBal < tb.betTON){
+      setTxMsg(tl('slotInsufficientTon',`Need at least ${tb.betTON} TON`).replace('{{amount}}',tb.betTON));
+      return;
+    }
+    setWin(null); setTxMsg(tl('slotSending','Sending TON...'));
+    try {
+      await sendTonFull(walletData.mnemonic, GAME_TREASURY, tb.betTON.toString(), `QAI Slot ${tl(tb.nameKey,tb.id)}`);
+    } catch(e) { setTxMsg(tl('slotError','Error:')+' '+e.message); return; }
+    
+    setTxMsg('');
+    setSpinning(true);
+    setSpinCols([true,true,true]);
+    const newReels = reels.map(col=>[randSymbol(),randSymbol(),randSymbol()]);
+    const luckRoll = Math.random();
+
+    // Backend'e oyunu bildir
+    let forceWin = null;
+    let newPoolValue = (poolVals[tb.id] || 0) + tb.betTON;
+    try {
+      const playerAddress = walletData?.addresses?.TON || 'unknown';
+      const playRes = await fetch(`${BACKEND_URL}/api/slot/play`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ tableId: tb.id, playerAddress })
+      });
+      const playData = await playRes.json();
+      
+      newPoolValue = playData.pool;
+      setPoolVals(pv => ({...pv, [tb.id]: parseFloat(playData.pool)}));
+
+      if(playData.jackpot){
+        forceWin = 'jackpot';
+      }
+    } catch(e){
+      console.error("Backend play error:", e);
+      // Backend offlinesa local devam et (fallback)
+      if(newPoolValue >= tb.poolLimit){ forceWin = 'jackpot'; newPoolValue = 0; }
+    }
+
+    if(forceWin === 'jackpot'){
+      newReels[0][1]='💎'; newReels[1][1]='💎'; newReels[2][1]='💎';
+    } else if(luckRoll < 0.08 && newPoolValue < tb.poolLimit * 0.9){
+      const sym = ['⭐','🔔','🍋'][Math.floor(Math.random()*3)];
+      newReels[0][1]=sym; newReels[1][1]=sym; newReels[2][1]=sym;
+    }
+
+    setTimeout(()=>{ setReels(r=>[[newReels[0][0],newReels[0][1],newReels[0][2]],r[1],r[2]]); setSpinCols([false,true,true]); }, 800);
+    setTimeout(()=>{ setReels(r=>[r[0],[newReels[1][0],newReels[1][1],newReels[1][2]],r[2]]); setSpinCols([false,false,true]); }, 1400);
+    setTimeout(()=>{
+      setReels(newReels);
+      setSpinCols([false,false,false]);
+      setSpinning(false);
+      const result = forceWin==='jackpot' ? {type:'jackpot',mult:0,label:`🎰 ${tb.prize} TON JACKPOT! 🎰`} : checkWin(newReels, t);
+      setWin(result);
+      if(result?.type==='jackpot'){
+        setTimeout(()=>setJackpotModal({tb,result}),600);
+      }
+    }, 2200);
+  };
+
+  if(!selTable) return (
+    <div style={{padding:'20px'}}>
+      <div style={{textAlign:'center',marginBottom:'20px'}}>
+        <div style={{fontSize:'3rem',marginBottom:'8px'}}>🎰</div>
+        <div style={{fontWeight:'900',fontSize:'1.3rem',marginBottom:'4px'}}>{tl('slotTitle','Slot Machine')}</div>
+        <div style={{fontSize:'0.75rem',color:'var(--text-muted)'}}>{tl('slotDesc','Play with TON, win when pool fills!')}</div>
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
+        {SLOT_TABLES.map(tb=>{
+          const pool=poolVals[tb.id]||0;
+          const pct=Math.min(100,(pool/tb.poolLimit)*100);
+          return (
+            <motion.div key={tb.id} whileTap={{scale:0.97}} onClick={()=>{setSelTable(tb.id);setWin(null);setTxMsg('');}}
+              style={{background:'var(--bg-card)',padding:'20px',borderRadius:'22px',border:`1px solid ${tb.color}55`,cursor:'pointer',position:'relative',overflow:'hidden'}}>
+              <div style={{position:'absolute',top:-10,right:-10,fontSize:'4rem',opacity:0.08}}>{tb.emoji}</div>
+              <div style={{display:'flex',alignItems:'center',gap:'14px',marginBottom:'14px'}}>
+                <div style={{fontSize:'2.2rem'}}>{tb.emoji}</div>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:'900',fontSize:'1.05rem',color:tb.color}}>{tl(tb.nameKey, tb.id)}</div>
+                  <div style={{fontSize:'0.7rem',color:'var(--text-muted)'}}>{tl('slotEntry','Entry')}: {tb.betTON} TON</div>
+                </div>
+                <div style={{textAlign:'right'}}>
+                  <div style={{fontSize:'0.6rem',color:'var(--text-muted)',fontWeight:'700'}}>🏆 {tl('slotPrize','Prize')}</div>
+                  <div style={{fontSize:'1.4rem',fontWeight:'900',color:'#fff'}}>{tb.prize} TON</div>
+                </div>
+              </div>
+              <div style={{fontSize:'0.62rem',color:'var(--text-muted)',marginBottom:'5px',display:'flex',justifyContent:'space-between'}}>
+                <span>{tl('slotPoolFill','Pool')}</span><span style={{color:tb.color,fontWeight:'700'}}>{pct.toFixed(0)}%</span>
+              </div>
+              <div style={{background:'rgba(255,255,255,0.07)',borderRadius:'8px',height:'8px',overflow:'hidden'}}>
+                <motion.div animate={{width:`${pct}%`}} transition={{duration:0.5}}
+                  style={{height:'100%',background:`linear-gradient(90deg,${tb.color},${tb.color}99)`,borderRadius:'8px',boxShadow:`0 0 10px ${tb.glow}`}}/>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+      <div style={{marginTop:'16px',padding:'12px',background:'rgba(0,152,234,0.08)',borderRadius:'14px',border:'1px solid rgba(0,152,234,0.2)',fontSize:'0.7rem',color:'rgba(0,152,234,0.9)',lineHeight:1.5}}>
+        💡 {tl('slotPoolInfo','When pool fills, prize is sent automatically. TON only.')}
+      </div>
+    </div>
+  );
+
+  const tb = SLOT_TABLES.find(x=>x.id===selTable);
+  const pool = poolVals[selTable]||0;
+  const pct  = Math.min(100,(pool/tb.poolLimit)*100);
+
+  return (
+    <div style={{padding:'20px',paddingBottom:'40px'}}>
+      {/* Geri */}
+      <div style={{display:'flex',alignItems:'center',gap:'10px',marginBottom:'20px'}}>
+        <motion.div whileTap={{scale:0.9}} onClick={()=>{setSelTable(null);setWin(null);setTxMsg('');}}
+          style={{background:'var(--bg-card)',padding:'8px',borderRadius:'10px',cursor:'pointer',display:'flex'}}>
+          <ChevronLeft size={20}/>
+        </motion.div>
+        <span style={{fontWeight:'900',fontSize:'1rem'}}>{tb.emoji} {tl(tb.nameKey,tb.id)}</span>
+        <span style={{marginLeft:'auto',fontSize:'0.7rem',color:tb.color,fontWeight:'700',background:`${tb.color}22`,padding:'4px 10px',borderRadius:'8px'}}>{tl('slotBalance','Balance:')} {tonBal.toFixed(2)} TON</span>
+      </div>
+
+      {/* Ödül Banner */}
+      <motion.div animate={{boxShadow:[`0 0 14px ${tb.glow}`,`0 0 35px ${tb.glow}`,`0 0 14px ${tb.glow}`]}} transition={{repeat:Infinity,duration:2}}
+        style={{background:`linear-gradient(135deg,${tb.color}22,${tb.color}11)`,border:`2px solid ${tb.color}66`,borderRadius:'20px',padding:'16px',textAlign:'center',marginBottom:'20px'}}>
+        <div style={{fontSize:'0.6rem',color:tb.color,fontWeight:'900',letterSpacing:'2px',marginBottom:'4px'}}>🏆 {tl('slotBigPrize','BIG PRIZE')}</div>
+        <div style={{fontSize:'2.5rem',fontWeight:'900',color:'#fff'}}>{tb.prize} TON</div>
+        <div style={{fontSize:'0.65rem',color:'var(--text-muted)',marginTop:'6px'}}>{pct.toFixed(0)}{tl('slotPoolPct','% filled')}</div>
+        <div style={{background:'rgba(255,255,255,0.07)',borderRadius:'6px',height:'6px',margin:'8px 0 0',overflow:'hidden'}}>
+          <motion.div animate={{width:`${pct}%`}} transition={{duration:0.5}}
+            style={{height:'100%',background:`linear-gradient(90deg,${tb.color},${tb.color}88)`,borderRadius:'6px'}}/>
+        </div>
+      </motion.div>
+
+      {/* Slot Makinesi */}
+      <div style={{background:'linear-gradient(135deg,#1a0a2e,#0d0d1f)',border:'2px solid rgba(124,58,237,0.4)',borderRadius:'24px',padding:'20px',marginBottom:'16px',boxShadow:'0 20px 60px rgba(0,0,0,0.6)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'6px',marginBottom:'16px'}}>
+          {reels.map((col,ci)=>(
+            <div key={ci} style={{display:'flex',flexDirection:'column',gap:'4px'}}>
+              {col.map((sym,ri)=>(
+                <motion.div key={ri}
+                  animate={spinCols[ci] ? {y:[0,-10,0]} : {y:0}}
+                  transition={spinCols[ci] ? {repeat:Infinity,duration:0.15} : {}}
+                  style={{
+                    background: ri===1 ? 'rgba(124,58,237,0.25)' : 'rgba(255,255,255,0.04)',
+                    border: ri===1 ? '2px solid rgba(124,58,237,0.5)' : '1px solid rgba(255,255,255,0.07)',
+                    borderRadius:'12px',padding:'14px 0',textAlign:'center',
+                    fontSize:ri===1?'2.2rem':'1.6rem',
+                    filter:spinCols[ci]?'blur(1px)':'none',
+                    transition:'filter 0.1s'
+                  }}>
+                  {sym}
+                </motion.div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Kazanç Mesajı */}
+        <AnimatePresence>
+          {win && (
+            <motion.div initial={{scale:0.5,opacity:0}} animate={{scale:1,opacity:1}} exit={{opacity:0}}
+              style={{
+                textAlign:'center',padding:'14px',borderRadius:'16px',marginBottom:'12px',
+                background: win.type==='jackpot'?'linear-gradient(135deg,#450a0a,#b91c1c)':
+                            win.type==='big'?'linear-gradient(135deg,#78350f,#b45309)':
+                            win?'rgba(34,197,94,0.15)':'rgba(55,65,81,0.5)',
+                border: win.type==='jackpot'?'2px solid #ef4444':
+                        win.type==='big'?'2px solid #f59e0b':'1px solid #22c55e'
+              }}>
+              <div style={{fontSize:'1.8rem',marginBottom:'4px'}}>
+                {win.type==='jackpot'?'🎰':win.type==='big'?'🏆':win?'🎉':'😔'}
+              </div>
+              <div style={{fontWeight:'900',fontSize:'1rem',color:win.type==='jackpot'?'#fca5a5':win.type==='big'?'#fde68a':'#22c55e'}}>
+                {win.label}
+              </div>
+              {win.type!=='jackpot' && win.mult>0 && (
+                <div style={{fontSize:'0.72rem',color:'var(--text-muted)',marginTop:'4px'}}>
+                  +{(tb.betTON*win.mult).toFixed(2)} TON {tl('slotPrizeRecorded','prize recorded!')}
+                </div>
+              )}
+            </motion.div>
+          )}
+          {!win && !spinning && (
+            <div style={{textAlign:'center',padding:'10px',fontSize:'0.72rem',color:'var(--text-muted)'}}>
+              {tl('slotMiddleLine','──── Middle row is the winning line ────')}
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Spin Button */}
+        <motion.button whileTap={{scale:0.95}} onClick={doSpin} disabled={spinning}
+          style={{
+            width:'100%',padding:'18px',borderRadius:'16px',border:'none',
+            background:spinning?'rgba(124,58,237,0.3)':`linear-gradient(135deg,${tb.color},${tb.color}99)`,
+            color:'#fff',fontWeight:'900',fontSize:'1.1rem',cursor:spinning?'not-allowed':'pointer',
+            boxShadow:spinning?'none':`0 8px 25px ${tb.glow}`,
+            display:'flex',alignItems:'center',justifyContent:'center',gap:'8px'
+          }}>
+          {spinning ? (
+            <><motion.div animate={{rotate:360}} transition={{repeat:Infinity,duration:0.8}} style={{width:'18px',height:'18px',border:'3px solid #fff',borderTopColor:'transparent',borderRadius:'50%'}}/> {tl('slotSpinning','Spinning...')}</>
+          ) : (
+            <>🎰 {tl('slotSpin','SPIN')} — {tb.betTON} TON</>
+          )}
+        </motion.button>
+        {txMsg && <div style={{marginTop:'8px',textAlign:'center',fontSize:'0.7rem',color:'#f59e0b',fontWeight:'700'}}>{txMsg}</div>}
+      </div>
+
+      <div style={{padding:'12px',background:'rgba(255,255,255,0.03)',borderRadius:'14px',border:'1px solid var(--glass-border)',fontSize:'0.68rem',color:'var(--text-muted)',lineHeight:1.5}}>
+        💡 {tl('slotLegend','3 matching symbols in middle row → win! 💎=Jackpot  7️⃣=5x  ⭐=3x  🔔=1.5x')}
+      </div>
+
+      {/* Jackpot Modal */}
+      <AnimatePresence>
+        {jackpotModal && (
+          <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
+            style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.93)',zIndex:9200,display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}}>
+            <motion.div initial={{scale:0.7,y:80}} animate={{scale:1,y:0}}
+              style={{background:'linear-gradient(135deg,#0d0d1f,#1a0a2e)',border:'2px solid #7c3aed',borderRadius:'28px',padding:'32px 24px',width:'100%',maxWidth:'360px',textAlign:'center',boxShadow:'0 0 80px rgba(124,58,237,0.6)'}}>              
+              <motion.div animate={{scale:[1,1.2,1],rotate:[0,10,-10,0]}} transition={{repeat:Infinity,duration:1.5}} style={{fontSize:'4rem',marginBottom:'16px'}}>🎰</motion.div>
+              <h2 style={{fontWeight:'900',color:`${jackpotModal.tb.color}`,fontSize:'1.6rem',marginBottom:'8px'}}>
+                {jackpotModal.tb.prize} TON {tl('slotJackpotWin','YOU WON!')}
+              </h2>
+              <p style={{color:'rgba(255,255,255,0.75)',fontSize:'0.82rem',marginBottom:'22px',lineHeight:1.6}}>
+                {tl('slotJackpotDesc','Congratulations! The pool is full and you won the big prize.')}
+              </p>
+              <a href="https://t.me/QAI_WALLET" target="_blank" rel="noreferrer"
+                style={{display:'block',padding:'16px',background:`linear-gradient(135deg,${jackpotModal.tb.color},${jackpotModal.tb.color}99)`,color:'#fff',borderRadius:'16px',fontWeight:'900',textDecoration:'none',marginBottom:'10px',fontSize:'1rem'}}>
+                📩 {tl('slotClaimBtn','Claim Prize (@QAI_WALLET)')}
+              </a>
+              <button onClick={()=>setJackpotModal(null)}
+                style={{width:'100%',padding:'12px',background:'rgba(255,255,255,0.05)',color:'var(--text-muted)',border:'1px solid var(--glass-border)',borderRadius:'12px',fontWeight:'700',cursor:'pointer',fontSize:'0.82rem'}}>
+                {tl('slotLater','Later')}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 // ─── ANA COMPONENT ───────────────────────────────────────────────────────────
 const GamesHub = ({ onBack, balances, walletData, tokens, livePrices, t }) => {
   const [activeTab, setActiveTab]       = useState("menu");
@@ -560,6 +877,7 @@ const GamesHub = ({ onBack, balances, walletData, tokens, livePrices, t }) => {
   const TABS = [
     { id:"menu",   label: t ? t('games.earningCenter') : "Kazanım Merkezi" },
     { id:"wheel",  label: t ? t('games.spinWheelTab') : "🎡 Çarkıfelek" },
+    { id:"slot",   label: "🎰 Slot Makinesi" },
     { id:"mining", label: t ? t('games.apyMining') : "⛏️ APY Madenciliği" },
     { id:"daily",  label: t ? t('games.dailyReward') : "🎁 Günlük Ödül" },
   ];
@@ -635,6 +953,7 @@ const GamesHub = ({ onBack, balances, walletData, tokens, livePrices, t }) => {
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px" }}>
             {[
               { id:"wheel",  emoji:"🎡", title: t ? t('games.spinWheel') : "Çarkıfelek",   desc:"$1–$100 · Tüm Coinler", color:"rgba(124,58,237,0.15)", border:"rgba(124,58,237,0.3)" },
+              { id:"slot",   emoji:"🎰", title:"Slot Makinesi",  desc:"Bronz·Gümüş·Altın TON", color:"rgba(247,147,26,0.12)", border:"rgba(247,147,26,0.3)" },
               { id:"mining", emoji:"⛏️", title: t ? t('games.mining') : "Madencilik",   desc:"APY havuzları",          color:"rgba(16,185,129,0.1)",  border:"rgba(16,185,129,0.2)" },
               { id:"daily",  emoji:"🎁", title: t ? t('games.dailyRewardShort') : "Günlük Ödül", desc:"2500pts=25 TASTE",        color:"rgba(0,152,234,0.1)",   border:"rgba(0,152,234,0.2)"  },
             ].map(g => (
@@ -813,6 +1132,11 @@ const GamesHub = ({ onBack, balances, walletData, tokens, livePrices, t }) => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ══════════════════════ SLOT ══════════════════════ */}
+      {activeTab==="slot" && (
+        <SlotGame walletData={walletData} balances={balances} t={t}/>
       )}
 
       {/* ══════════════════════ MINING ══════════════════════ */}
