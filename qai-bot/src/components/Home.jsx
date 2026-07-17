@@ -29,7 +29,7 @@ const IconBtn = ({ onClick, spin, children }) => (
   </motion.div>
 );
 
-const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, setTab, setActiveToken, setReceiveNet, balances, stakedBalances, livePrices, priceChanges, isRefreshing, onRefresh, tgUser, hideBalance, setHideBalance, removeToken, onAddWallet, onAccountSwitch, initialShowSwitcher, t }) => {
+const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, setTab, setActiveToken, setReceiveNet, balances, stakedBalances, livePrices, priceChanges, isRefreshing, onRefresh, tgUser, hideBalance, setHideBalance, removeToken, onAddWallet, onAccountSwitch, initialShowSwitcher, t, isInstallable, handleInstallPWA }) => {
   if (!walletData) return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000' }}><Loader2 className="animate-spin" color="#7c3aed" /></div>;
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -168,17 +168,29 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
               <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: '600' }}>{dateStr} · {timeStr}</div>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+             {/* PWA Install Button */}
+             {isInstallable && (
+                <motion.div 
+                    whileTap={{ scale: 0.9 }} 
+                    onClick={handleInstallPWA}
+                    style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(16,185,129,0.15))', padding: '5px 8px', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.35)', cursor: 'pointer' }}
+                >
+                    <ArrowDownToLine size={13} color="#22c55e" />
+                    <span style={{ fontSize: '0.62rem', fontWeight: '900', color: '#22c55e' }}>{t ? t('home.installApp') || 'İndir / Kur' : 'İndir / Kur'}</span>
+                </motion.div>
+             )}
+
              <motion.div 
                 whileTap={{ scale: 0.9 }} 
                 onClick={() => setShowWalletSwitcher(true)}
-                style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(124,58,237,0.1)', padding: '5px 10px', borderRadius: '10px', border: '1px solid rgba(124,58,237,0.3)', cursor: 'pointer' }}
+                style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(124,58,237,0.1)', padding: '5px 8px', borderRadius: '10px', border: '1px solid rgba(124,58,237,0.3)', cursor: 'pointer' }}
              >
-               <Plus size={14} color="var(--primary)" />
-               <span style={{ fontSize: '0.65rem', fontWeight: '900', color: 'var(--primary)' }}>{t ? t('home.addWallet') || '+ Cüzdan Ekle' : '+ Cüzdan Ekle'}</span>
-            </motion.div>
-            <IconBtn onClick={() => setSelectedToken({ id: 'all_networks', symbol: t ? t('home.allNetworks') || 'All Networks' : 'All Networks', name: t ? t('home.walletAddresses') || 'Wallet Addresses' : 'Wallet Addresses', networkKey: 'ALL', isNetworkList: true })}><Layers size={16} /></IconBtn>
-            <IconBtn onClick={onRefresh} spin={isRefreshing}><RefreshCcw size={16} /></IconBtn>
+                <Plus size={13} color="var(--primary)" />
+                <span style={{ fontSize: '0.62rem', fontWeight: '900', color: 'var(--primary)' }}>{t ? t('home.addWallet') || '+ Cüzdan Ekle' : '+ Cüzdan Ekle'}</span>
+             </motion.div>
+             <IconBtn onClick={() => setSelectedToken({ id: 'all_networks', symbol: t ? t('home.allNetworks') || 'All Networks' : 'All Networks', name: t ? t('home.walletAddresses') || 'Wallet Addresses' : 'Wallet Addresses', networkKey: 'ALL', isNetworkList: true })}><Layers size={16} /></IconBtn>
+             <IconBtn onClick={onRefresh} spin={isRefreshing}><RefreshCcw size={16} /></IconBtn>
           </div>
         </div>
 

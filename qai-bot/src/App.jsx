@@ -19,9 +19,44 @@ import { loadWallet, deriveAllAddresses } from './walletService';
 import { fetchAllBalances, withTimeout, clearMemCache } from './blockchainService';
 import { translations } from './i18n';
 import { WALLET_CONFIG } from './config';
-import { Home as HomeIcon, Clock, QrCode, Grid, User, RefreshCw, LayoutGrid, Bot } from 'lucide-react';
+import { Home as HomeIcon, Clock, QrCode, Grid, User, RefreshCw, LayoutGrid, Bot, X } from 'lucide-react';
 
 const App = () => {
+  // ── PWA DEFERRED INSTALLATION PROMPT ──────────────────────────────────────
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [isInstallable, setIsInstallable] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setIsInstallable(true);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      setIsInstallable(false);
+    }
+
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallPWA = () => {
+    setShowInstallModal(true);
+  };
+
+  const triggerNativePrompt = async () => {
+    if (!deferredPrompt) return;
+    setShowInstallModal(false);
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setIsInstallable(false);
+      setDeferredPrompt(null);
+    }
+  };
+
   // ── TOAST BİLDİRİM SİSTEMİ ───────────────────────────────────────────────
   const [toasts, setToasts] = useState([]);
 
@@ -583,14 +618,14 @@ const App = () => {
                     transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                     style={{ minHeight: '100vh' }}
                 >
-                    {tab === 'home'    && <Home allWallets={allWallets} switchWallet={switchWallet} tokens={tokens} addNewToken={addNewToken} removeToken={removeToken} livePrices={livePrices} priceChanges={priceChanges} balances={balances} stakedBalances={stakedBalances} setTab={setTab} setActiveToken={setActiveToken} setReceiveNet={setReceiveNet} walletData={walletData} tgUser={tgUser} t={t} hideBalance={hideBalance} setHideBalance={setHideBalance} onRefresh={onRefresh} isRefreshing={isRefreshing} onAddWallet={() => setIsAddingWallet(true)} onAccountSwitch={onAccountSwitch} />}
+                    {tab === 'home'    && <Home allWallets={allWallets} switchWallet={switchWallet} tokens={tokens} addNewToken={addNewToken} removeToken={removeToken} livePrices={livePrices} priceChanges={priceChanges} balances={balances} stakedBalances={stakedBalances} setTab={setTab} setActiveToken={setActiveToken} setReceiveNet={setReceiveNet} walletData={walletData} tgUser={tgUser} t={t} hideBalance={hideBalance} setHideBalance={setHideBalance} onRefresh={onRefresh} isRefreshing={isRefreshing} onAddWallet={() => setIsAddingWallet(true)} onAccountSwitch={onAccountSwitch} isInstallable={isInstallable} handleInstallPWA={handleInstallPWA} />}
                     {tab === 'send'    && <SendScreen    token={activeToken || tokens[0]} onBack={() => setTab('home')} balances={balances} setBalances={setBalances} walletData={walletData} livePrices={livePrices} t={t} />}
                     {tab === 'receive' && <ReceiveScreen initialNetwork={receiveNet} onBack={() => setTab('home')} walletData={walletData} t={t} />}
                     {tab === 'swap'    && <Swap tokens={tokens} activeToken={activeToken} onBack={() => setTab('home')} livePrices={livePrices} balances={balances} setBalances={setBalances} walletData={walletData} t={t} />}
                     {tab === 'services'&& <Swap tokens={tokens} activeToken={activeToken} onBack={() => setTab('home')} livePrices={livePrices} balances={balances} setBalances={setBalances} walletData={walletData} t={t} />}
                     {tab === 'profile' && <Profile  setTab={setTab} setHasWallet={setHasWallet} setLang={setLang} lang={lang} walletData={walletData} updateSettings={updateWalletSettings} tgUser={tgUser} t={t} />}
                     {tab === 'history' && <History  walletData={walletData} t={t} />}
-                    {tab === 'staking' && <Staking  setTab={setTab} balances={balances} setBalances={setBalances} stakedBalances={stakedBalances} setStakedBalances={setStakedBalances} walletData={walletData} livePrices={livePrices} t={t} />}                    {tab === 'menu'    && <Menu     setTab={setTab} setActiveToken={setActiveToken} t={t} walletData={walletData} />}
+                    {tab === 'staking' && <Staking  setTab={setTab} balances={balances} setBalances={setBalances} stakedBalances={stakedBalances} setStakedBalances={setStakedBalances} walletData={walletData} livePrices={livePrices} t={t} />}                    {tab === 'menu'    && <Menu     setTab={setTab} setActiveToken={setActiveToken} t={t} walletData={walletData} handleInstallPWA={handleInstallPWA} />}
                     {tab === 'qai'     && <QAIAssistant balances={balances} livePrices={livePrices} tokens={tokens} t={t} />}
                     {tab === 'listing' && <ListingScreen onBack={() => setTab('menu')} walletData={walletData} livePrices={livePrices} balances={balances} t={t} />}
                     {tab === 'games'   && <GamesHub onBack={() => setTab('menu')} walletData={walletData} livePrices={livePrices} balances={balances} tokens={tokens} t={t} />}
@@ -633,6 +668,164 @@ const App = () => {
                 <NavButton active={tab==='menu'} icon={<LayoutGrid />} label="Menu" onClick={() => setTab('menu')} />
             </div>
 
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* PWA INSTALLATION GUIDE MODAL */}
+      <AnimatePresence>
+        {showInstallModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.85)',
+              backdropFilter: 'blur(10px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 999999,
+              padding: '20px',
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 20 }}
+              style={{
+                background: 'linear-gradient(135deg, #131324 0%, #0c0c16 100%)',
+                border: '1px solid rgba(124,58,237,0.3)',
+                borderRadius: '24px',
+                padding: '24px',
+                width: '100%',
+                maxWidth: '400px',
+                boxShadow: '0 20px 40px rgba(0,0,0,0.6)',
+                position: 'relative',
+              }}
+            >
+              {/* Close Button */}
+              <div
+                onClick={() => setShowInstallModal(false)}
+                style={{
+                  position: 'absolute',
+                  top: '16px',
+                  right: '16px',
+                  cursor: 'pointer',
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'rgba(255,255,255,0.05)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                }}
+              >
+                <X size={16} color="var(--text-muted)" />
+              </div>
+
+              {/* Header */}
+              <div style={{ textAlign: 'center', marginBottom: '20px', marginTop: '10px' }}>
+                <div style={{ width: '64px', height: '64px', borderRadius: '18px', background: 'rgba(124,58,237,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', border: '1px solid rgba(124,58,237,0.3)' }}>
+                  <img src="/logo.png" style={{ width: '48px', height: '48px', objectFit: 'contain', margin: 'auto' }} alt="logo" />
+                </div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '900', color: '#fff' }}>QAI Wallet Kurulumu</h3>
+                <p style={{ margin: '4px 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>Cüzdanı cihazınıza indirip tam ekran kullanın</p>
+              </div>
+
+              {/* Telegram warning if context is TG */}
+              {window.Telegram?.WebApp?.initData ? (
+                <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: '14px', padding: '12px', marginBottom: '16px', display: 'flex', gap: '10px' }}>
+                  <span style={{ fontSize: '1.2rem' }}>⚠️</span>
+                  <div style={{ fontSize: '0.72rem', color: '#f59e0b', lineHeight: '1.3' }}>
+                    <strong>Önemli (Telegram Kullanıcıları):</strong> Telegram içi tarayıcıdan doğrudan kurulum yapılamaz. Kurulum için lütfen telefonunuzun tarayıcısını (Chrome veya Safari) açıp <strong>https://qaiwallet.vercel.app</strong> adresine gidin.
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Instructions */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '24px' }}>
+                {/* Android / Chrome */}
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(34,197,94,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', color: '#22c55e', fontWeight: '900', flexShrink: 0 }}>A</div>
+                  <div>
+                    <div style={{ fontWeight: '800', fontSize: '0.8rem', color: '#fff' }}>Android & Chrome</div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px', lineHeight: '1.3' }}>Aşağıdaki "Hemen Yükle" butonuna dokunun veya tarayıcı menüsünden "Uygulamayı Yükle"ye tıklayın.</div>
+                  </div>
+                </div>
+
+                {/* iOS / Safari */}
+                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                  <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(59,130,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', color: '#3b82f6', fontWeight: '900', flexShrink: 0 }}>i</div>
+                  <div>
+                    <div style={{ fontWeight: '800', fontSize: '0.8rem', color: '#fff' }}>iOS (iPhone/iPad)</div>
+                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '2px', lineHeight: '1.3' }}>Safari tarayıcısında açın, alttaki <span style={{ color: '#3b82f6', fontWeight: '900' }}>"Paylaş" (Share)</span> butonuna basıp ardından <span style={{ color: '#3b82f6', fontWeight: '900' }}>"Ana Ekrana Ekle"</span> seçeneğini seçin.</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {deferredPrompt ? (
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    onClick={triggerNativePrompt}
+                    style={{
+                      width: '100%',
+                      background: 'linear-gradient(135deg, #7c3aed, #ec4899)',
+                      border: 'none',
+                      padding: '12px',
+                      borderRadius: '12px',
+                      color: '#fff',
+                      fontWeight: '900',
+                      fontSize: '0.85rem',
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 15px rgba(124,58,237,0.3)',
+                    }}
+                  >
+                    Hemen Yükle (Android / Chrome)
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => {
+                      navigator.clipboard.writeText("https://qaiwallet.vercel.app");
+                      showToast("success", "Link Kopyalandı", "qaiwallet.vercel.app kopyalandı! Chrome veya Safari'de açıp yükleyebilirsiniz.");
+                    }}
+                    style={{
+                      width: '100%',
+                      background: 'rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      padding: '12px',
+                      borderRadius: '12px',
+                      color: '#fff',
+                      fontWeight: '800',
+                      fontSize: '0.8rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    🔗 Web Adresini Kopyala (Tarayıcıda Aç)
+                  </motion.button>
+                )}
+                <button
+                  onClick={() => setShowInstallModal(false)}
+                  style={{
+                    width: '100%',
+                    background: 'transparent',
+                    border: 'none',
+                    padding: '8px',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.75rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Kapat
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

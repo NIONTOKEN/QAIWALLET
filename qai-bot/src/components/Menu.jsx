@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { RefreshCw, Coins, ChevronRight, LayoutGrid, Zap, Rocket, ShieldCheck, Compass, Star as StarIcon } from 'lucide-react';
 import { WALLET_CONFIG } from '../config';
 
-const Menu = ({ setTab, setActiveToken, t, walletData }) => {
+const Menu = ({ setTab, setActiveToken, t, walletData, handleInstallPWA }) => {
   const [shakingItem, setShakingItem] = useState(null);
 
   const shake = (id) => {
@@ -22,6 +22,7 @@ const Menu = ({ setTab, setActiveToken, t, walletData }) => {
     { id: 'swap',            icon: <RefreshCw size={22} />,  title: t('menu.swap'),        desc: t('menu.swap_desc'),        color: '#6366f1', rgb: '99,102,241',  badge: null },
     { id: 'discovery',       icon: <Compass size={22} />,    title: t('menu.discovery'),   desc: t('menu.discovery_desc'),   color: '#a78bfa', rgb: '167,139,250', badge: t('menu.live') },
     { id: 'discovery_trend', icon: <StarIcon size={22} />,   title: t('menu.trending'),    desc: t('menu.trending_desc'),    color: '#f59e0b', rgb: '245,158,11',  badge: '🔥' },
+    { id: 'install_pwa',     icon: <Rocket size={22} />,     title: t('menu.install_app') || 'Uygulamayı Kur', desc: t('menu.install_app_desc') || 'Cüzdanı cihazınıza indirip yükleyin (iOS & Android)', color: '#22c55e', rgb: '34,197,94', badge: 'PWA' },
     { id: 'listing',         icon: <Rocket size={22} />,     title: t('menu.listing2'),    desc: t('menu.listing2_desc'),    color: '#ec4899', rgb: '236,72,153',  badge: null },
     { id: 'staking',         icon: <Coins size={22} />,      title: t('menu.staking2'),    desc: t('menu.staking2_desc'),    color: '#10b981', rgb: '16,185,129',  badge: null },
     { id: 'admin',           icon: <ShieldCheck size={22} />,title: t('menu.admin'),       desc: t('menu.admin_desc'),       color: '#ef4444', rgb: '239,68,68',   badge: null },
@@ -52,7 +53,15 @@ const Menu = ({ setTab, setActiveToken, t, walletData }) => {
           <motion.div key={item.id} whileTap={{ scale: 0.97 }}
             animate={shakingItem === item.id ? { x: [0, -8, 8, -8, 8, -4, 4, 0] } : {}}
             transition={{ duration: 0.5 }}
-            onClick={() => LOCKED_ITEMS.includes(item.id) ? shake(item.id) : setTab(item.id)}
+            onClick={() => {
+              if (item.id === 'install_pwa') {
+                if (handleInstallPWA) handleInstallPWA();
+              } else if (LOCKED_ITEMS.includes(item.id)) {
+                shake(item.id);
+              } else {
+                setTab(item.id);
+              }
+            }}
             style={{ background: 'var(--bg-card)', padding: '20px', borderRadius: '22px', border: '1px solid var(--glass-border)', display: 'flex', alignItems: 'center', gap: '16px', cursor: 'pointer', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: -20, right: -20, width: '80px', height: '80px', background: item.color, filter: 'blur(40px)', opacity: 0.12, pointerEvents: 'none' }} />
             <div style={{ width: '50px', height: '50px', background: `rgba(${item.rgb},0.12)`, borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid rgba(${item.rgb},0.2)`, flexShrink: 0, color: item.color }}>
