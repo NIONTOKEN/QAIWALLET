@@ -170,16 +170,14 @@ const Home = ({ allWallets = [], switchWallet, tokens, addNewToken, walletData, 
           </div>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
              {/* PWA Install Button */}
-             {isInstallable && (
-                <motion.div 
-                    whileTap={{ scale: 0.9 }} 
-                    onClick={handleInstallPWA}
-                    style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(16,185,129,0.15))', padding: '5px 8px', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.35)', cursor: 'pointer' }}
-                >
-                    <ArrowDownToLine size={13} color="#22c55e" />
-                    <span style={{ fontSize: '0.62rem', fontWeight: '900', color: '#22c55e' }}>{t ? t('home.installApp') || 'İndir / Kur' : 'İndir / Kur'}</span>
-                </motion.div>
-             )}
+             <motion.div 
+                whileTap={{ scale: 0.9 }} 
+                onClick={handleInstallPWA}
+                style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(16,185,129,0.15))', padding: '5px 8px', borderRadius: '10px', border: '1px solid rgba(34,197,94,0.35)', cursor: 'pointer' }}
+             >
+                <ArrowDownToLine size={13} color="#22c55e" />
+                <span style={{ fontSize: '0.62rem', fontWeight: '900', color: '#22c55e' }}>{t ? t('home.installApp') || 'İndir / Kur' : 'İndir / Kur'}</span>
+             </motion.div>
 
              <motion.div 
                 whileTap={{ scale: 0.9 }} 
