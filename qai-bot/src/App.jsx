@@ -43,6 +43,15 @@ const App = () => {
   }, []);
 
   const handleInstallPWA = () => {
+    if (window.Telegram?.WebApp && typeof window.Telegram.WebApp.openLink === 'function') {
+      try {
+        window.Telegram.WebApp.openLink('https://qaiwallet.vercel.app');
+        showToast('success', 'Yönlendiriliyorsunuz', 'Uygulamayı doğrudan telefona kurabilmeniz için dış tarayıcı (Chrome/Safari) açılıyor...');
+        return;
+      } catch (e) {
+        console.warn("Telegram openLink failed:", e);
+      }
+    }
     setShowInstallModal(true);
   };
 
